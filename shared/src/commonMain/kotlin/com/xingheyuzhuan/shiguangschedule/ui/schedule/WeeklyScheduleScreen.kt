@@ -268,21 +268,23 @@ fun WeeklyScheduleScreen(
                             ) {
                                 Text(
                                     text = displayTitle,
-                                    fontSize = 22.sp,
+                                    fontSize = 21.sp,
                                     fontWeight = FontWeight.ExtraBold,
                                     color = titleTextColor,
+                                    maxLines = 1,
+                                    softWrap = false,
                                     style = TextStyle(shadow = headerShadow)
                                 )
-                                Spacer(modifier = Modifier.width(2.dp))
+                                Spacer(modifier = Modifier.width(1.dp))
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.arrow_drop_down_24px),
                                     contentDescription = null,
-                                    modifier = Modifier.size(22.dp),
+                                    modifier = Modifier.size(20.dp),
                                     tint = customSubTextColor
                                 )
                             }
                             if (pagerState.currentPage != INFINITE_PAGER_CENTER) {
-                                Spacer(modifier = Modifier.width(6.dp))
+                                Spacer(modifier = Modifier.width(4.dp))
                                 Surface(
                                     onClick = {
                                         coroutineScope.launch {
@@ -293,43 +295,57 @@ fun WeeklyScheduleScreen(
                                     color = if (hasWallpaper) {
                                         Color.White.copy(alpha = 0.22f)
                                     } else {
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.8f)
+                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
                                     }
                                 ) {
                                     Text(
-                                        text = "回本周",
+                                        text = "本周",
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.SemiBold,
+                                        maxLines = 1,
+                                        softWrap = false,
                                         color = if (hasWallpaper) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                                     )
                                 }
                             }
                         }
                     },
                     actions = {
-                        IconButton(onClick = { onNavigate(Destination.AddEditCourse()) }) {
+                        IconButton(
+                            onClick = { onNavigate(Destination.AddEditCourse()) },
+                            modifier = Modifier.size(40.dp)
+                        ) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.add_24px),
                                 contentDescription = "添加课程",
                                 tint = customTextColor
                             )
                         }
-                        IconButton(onClick = { onNavigate(Destination.StyleSettings) }) {
+                        IconButton(
+                            onClick = { onNavigate(Destination.StyleSettings) },
+                            modifier = Modifier.size(40.dp)
+                        ) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.palette_24px),
                                 contentDescription = "壁纸与课表个性化",
                                 tint = customTextColor
                             )
                         }
-                        IconButton(onClick = { onNavigate(Destination.ThemeSettings) }) {
+                        IconButton(
+                            onClick = { onNavigate(Destination.ThemeSettings) },
+                            modifier = Modifier.size(40.dp)
+                        ) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.contrast_24px),
                                 contentDescription = "主题与深色模式",
                                 tint = customTextColor
                             )
                         }
-                        IconButton(onClick = { showTableSwitcher = true }) {
+                        IconButton(
+                            onClick = { showTableSwitcher = true },
+                            modifier = Modifier.size(40.dp)
+                        ) {
                             Icon(
                                 imageVector = vectorResource(Res.drawable.swap_horiz_24px),
                                 contentDescription = stringResource(Res.string.action_select_table),

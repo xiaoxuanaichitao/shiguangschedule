@@ -1036,5 +1036,19 @@ class CumtUnitTests {
             customStyle.toComposedStyle().resolvedForViewport(isWideTablet = true)
         }
         assertEquals(72f, customTablet.sectionHeight.value)
+
+        // 手机端初始个性化默认参数校验
+        assertEquals(64f, ScheduleGridStyle.DEFAULT.sectionHeightDp)
+        assertEquals(42f, ScheduleGridStyle.DEFAULT.timeColumnWidthDp)
+        assertEquals(52f, ScheduleGridStyle.DEFAULT.dayHeaderHeightDp)
+        assertEquals(11f, ScheduleGridStyle.DEFAULT.courseBlockCornerRadiusDp)
+        assertEquals(5f, ScheduleGridStyle.DEFAULT.courseBlockInnerPaddingDp)
+        assertEquals(2f, ScheduleGridStyle.DEFAULT.courseBlockOuterPaddingDp)
+        assertEquals(0.9f, ScheduleGridStyle.DEFAULT.courseBlockAlphaFloat)
+        val defaultAppSettings = com.xingheyuzhuan.shiguangschedule.data.model.AppSettingsModel()
+        assertEquals(0f, defaultAppSettings.wallpaperBlurDp)
+        assertEquals(0.25f, defaultAppSettings.wallpaperCardFrost)
+        assertEquals(0.06f, defaultAppSettings.wallpaperDimAlpha)
+        assertTrue(!defaultAppSettings.wallpaperGlassEnabled)
     }
 }

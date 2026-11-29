@@ -57,11 +57,11 @@ data class ScheduleGridStyleComposed(
     // 自定义壁纸联动视觉属性
     val hasWallpaper: Boolean = false,
     val glassEnabled: Boolean = false,
-    val cardFrost: Float = 0.28f,
+    val cardFrost: Float = 0.25f,
 ) {
-    /** 壁纸模式下若用户从未手动改过卡片不透明度，自动采用 0.76f 通透毛玻璃比例；一旦用户手动拖动滑块则严格遵循用户设定 */
+    /** 壁纸模式下若用户从未手动改过卡片不透明度，自动采用 0.90f 通透比例；一旦用户手动拖动滑块则严格遵循用户设定 */
     val effectiveCourseAlpha: Float
-        get() = if (hasWallpaper && !hasCustomAlpha) 0.76f else courseBlockAlpha
+        get() = if (hasWallpaper && !hasCustomAlpha) 0.90f else courseBlockAlpha
 
     /** 平板宽屏若用户未手动改过格子尺寸，自动应用平板专属默认参数（59 / 42 / 42） */
     fun resolvedForViewport(isWideTablet: Boolean): ScheduleGridStyleComposed {
@@ -80,7 +80,7 @@ data class ScheduleGridStyleComposed(
         fun ScheduleGridStyle.toComposedStyle(
             hasWallpaper: Boolean = false,
             glassEnabled: Boolean = false,
-            cardFrost: Float = 0.28f
+            cardFrost: Float = 0.25f
         ): ScheduleGridStyleComposed {
             return ScheduleGridStyleComposed(
                 timeColumnWidth = this.timeColumnWidthDp.dp,

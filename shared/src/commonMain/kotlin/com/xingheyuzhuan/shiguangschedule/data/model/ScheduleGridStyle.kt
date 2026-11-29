@@ -104,7 +104,7 @@ data class ScheduleGridStyle(
         val DEFAULT_BLOCK_CORNER_RADIUS = 11f
         val DEFAULT_BLOCK_OUTER_PADDING = 2f
         val DEFAULT_BLOCK_INNER_PADDING = 5f
-        val DEFAULT_BLOCK_ALPHA = 1f
+        val DEFAULT_BLOCK_ALPHA = 0.9f
         val DEFAULT_FONT_SCALE = 1f
 
         val DEFAULT_COLOR_MAPS = listOf(

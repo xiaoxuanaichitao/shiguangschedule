@@ -169,7 +169,7 @@ data class AppSettingsModel(
     val wallpaperGlassEnabled: Boolean = false,
 
     /** 课程卡片背景柔雾防花底浓度（0f~0.85f，解决花哨壁纸下卡片文字发花问题） */
-    val wallpaperCardFrost: Float = 0.28f,
+    val wallpaperCardFrost: Float = 0.25f,
 
     /** 最近从相册选择的壁纸历史（最多保留最近 3 张） */
     val recentWallpapers: List<String> = emptyList(),

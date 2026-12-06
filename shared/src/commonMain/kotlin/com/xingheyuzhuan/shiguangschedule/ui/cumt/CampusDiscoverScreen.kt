@@ -1,7 +1,9 @@
 package com.xingheyuzhuan.shiguangschedule.ui.cumt
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -53,9 +55,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.xingheyuzhuan.shiguangschedule.Destination
@@ -70,8 +75,16 @@ import com.xingheyuzhuan.shiguangschedule.cumt.CumtExamItem
 import com.xingheyuzhuan.shiguangschedule.cumt.CumtLocalRepository
 import com.xingheyuzhuan.shiguangschedule.cumt.CumtScoreItem
 import com.xingheyuzhuan.shiguangschedule.cumt.CumtServiceRepository
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.components.ToastManager
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WallpaperHeaderTextShadow
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AtelierMetadataFooter
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AtelierSectionRule
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalPrismButton
+import com.xingheyuzhuan.shiguangschedule.ui.theme.FacetedCrystalEmblem
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -206,6 +219,7 @@ class CampusDiscoverViewModel(
 
 private data class DiscoverToolItem(
     val title: String,
+    val englishTag: String,
     val subtitle: String,
     val icon: DrawableResource,
     val accent: CumtAccent,
@@ -262,6 +276,7 @@ fun CampusDiscoverScreen(
     val tools = listOf(
         DiscoverToolItem(
             title = "教务导课表",
+            englishTag = "IMPORT",
             subtitle = "本科 / 研究生正方导入",
             icon = Res.drawable.school_24px,
             accent = CumtAccent.INDIGO,
@@ -269,6 +284,7 @@ fun CampusDiscoverScreen(
         ),
         DiscoverToolItem(
             title = "考试倒计时",
+            englishTag = "EXAMS",
             subtitle = "抓考表与同步进课表",
             icon = Res.drawable.schedule_24px,
             accent = CumtAccent.CORAL,
@@ -277,6 +293,7 @@ fun CampusDiscoverScreen(
         ),
         DiscoverToolItem(
             title = "成绩与绩点",
+            englishTag = "GPA",
             subtitle = "加权均分与保研计算",
             icon = Res.drawable.award_star_24px,
             accent = CumtAccent.AMBER,
@@ -285,6 +302,7 @@ fun CampusDiscoverScreen(
         ),
         DiscoverToolItem(
             title = "矿大图书馆",
+            englishTag = "LIBRARY",
             subtitle = "在借续借与馆藏检索",
             icon = Res.drawable.menu_book_24px,
             accent = CumtAccent.EMERALD,
@@ -292,6 +310,7 @@ fun CampusDiscoverScreen(
         ),
         DiscoverToolItem(
             title = "校车时刻表",
+            englishTag = "SHUTTLE",
             subtitle = "南湖 / 文昌实时倒计时",
             icon = Res.drawable.directions_bus_24px,
             accent = CumtAccent.SKY,
@@ -299,6 +318,7 @@ fun CampusDiscoverScreen(
         ),
         DiscoverToolItem(
             title = "校园网登录",
+            englishTag = "NETWORK",
             subtitle = "四网合一与自动认证",
             icon = Res.drawable.wifi_24px,
             accent = CumtAccent.VIOLET,
@@ -306,6 +326,7 @@ fun CampusDiscoverScreen(
         ),
         DiscoverToolItem(
             title = "矿大校历",
+            englishTag = "CALENDAR",
             subtitle = "官方教学周历与放假",
             icon = Res.drawable.calendar_today_24px,
             accent = CumtAccent.ORANGE,
@@ -313,6 +334,7 @@ fun CampusDiscoverScreen(
         ),
         DiscoverToolItem(
             title = "校外 VPN 指引",
+            englishTag = "VPN",
             subtitle = "校外访问教务与校内网",
             icon = Res.drawable.cloud_24px,
             accent = CumtAccent.SLATE,
@@ -320,30 +342,75 @@ fun CampusDiscoverScreen(
         )
     )
 
-    val cardBgColor = if (hasSharedWallpaper) {
-        MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.82f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = CrystalAtelierPalette.current()
+
+    val cardBgColor = when {
+        hasSharedWallpaper -> MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.82f)
+        isElegant -> palette.surface.copy(alpha = 0.94f)
+        else -> MaterialTheme.colorScheme.surfaceContainerLow
     }
-    val cardBorderColor = if (hasSharedWallpaper) {
-        Color.White.copy(alpha = 0.36f)
-    } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
+    val cardBorderColor = when {
+        hasSharedWallpaper -> Color.White.copy(alpha = 0.36f)
+        isElegant -> palette.hairline
+        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
     }
 
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isElegant && !hasSharedWallpaper) {
+            CrystalAtelierBackdrop()
+        }
+
     Scaffold(
-        containerColor = if (hasSharedWallpaper) Color.Transparent else MaterialTheme.colorScheme.background,
+        containerColor = if (hasSharedWallpaper || isElegant) Color.Transparent else MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
-                    Text(
-                        text = "矿大校园",
-                        fontWeight = FontWeight.ExtraBold,
-                        color = if (hasSharedWallpaper) Color.White else MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            shadow = if (hasSharedWallpaper) WallpaperHeaderTextShadow else null
+                    if (isElegant) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(5.5.dp)
+                                    .graphicsLayer { rotationZ = 45f }
+                                    .background(if (hasSharedWallpaper) Color.White else palette.ruby)
+                            )
+                            Text(
+                                text = "CAMPUS",
+                                fontFamily = FontFamily.Serif,
+                                fontSize = 15.sp,
+                                letterSpacing = 3.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (hasSharedWallpaper) Color.White else palette.ink,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    shadow = if (hasSharedWallpaper) WallpaperHeaderTextShadow else null
+                                )
+                            )
+                            Text(
+                                text = "//",
+                                fontSize = 12.sp,
+                                color = if (hasSharedWallpaper) Color.White.copy(alpha = 0.7f) else palette.ruby.copy(alpha = 0.75f)
+                            )
+                            Text(
+                                text = "矿大校园",
+                                fontSize = 13.5.sp,
+                                letterSpacing = 1.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (hasSharedWallpaper) Color.White.copy(alpha = 0.9f) else palette.inkMuted
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = "矿大校园",
+                            fontWeight = FontWeight.ExtraBold,
+                            color = if (hasSharedWallpaper) Color.White else MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                shadow = if (hasSharedWallpaper) WallpaperHeaderTextShadow else null
+                            )
                         )
-                    )
+                    }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,
@@ -373,10 +440,95 @@ fun CampusDiscoverScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // 顶部南湖镜湖图书馆主题 Hero 认证卡（隐私保护：不展示学号明文，仅展示姓名）
+            // 顶部认证 Hero 卡（晶曜雅韵模式呈现多面晶核与棱柱按钮；经典模式保留南湖图书馆横幅）
             item {
                 val isBound = profile.username.isNotBlank()
                 val studentName = profile.name.trim()
+                if (isElegant) {
+                    Surface(
+                        onClick = { onNavigate(Destination.CumtAuth) },
+                        shape = RoundedCornerShape(12.dp),
+                        color = cardBgColor,
+                        border = BorderStroke(0.85.dp, cardBorderColor),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(14.dp)
+                            ) {
+                                FacetedCrystalEmblem(size = 86.dp, animated = true)
+                                Column(
+                                    modifier = Modifier.weight(1f),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                    ) {
+                                        Text(
+                                            text = greeting,
+                                            fontFamily = FontFamily.Serif,
+                                            fontSize = 16.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            letterSpacing = 0.8.sp,
+                                            color = palette.ink,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Surface(
+                                            shape = RoundedCornerShape(4.dp),
+                                            color = if (isBound) palette.rubySoft else palette.surfaceSubtle,
+                                            border = BorderStroke(
+                                                0.7.dp,
+                                                if (isBound) palette.ruby.copy(alpha = 0.45f) else palette.hairlineStrong
+                                            )
+                                        ) {
+                                            Text(
+                                                text = if (isBound) "◆ 已认证" else "◇ 未绑定",
+                                                fontSize = 10.sp,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = if (isBound) palette.ruby else palette.inkMuted,
+                                                modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = when {
+                                            isBound && studentName.isNotBlank() -> "$studentName · 统一身份认证已就绪"
+                                            isBound -> "统一身份认证已就绪 · 本地加密直连官服"
+                                            else -> "绑定矿大统一身份认证，解锁教务 / 图书馆 / 一卡通"
+                                        },
+                                        fontSize = 12.sp,
+                                        color = palette.inkMuted,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                    CrystalPrismButton(
+                                        title = if (isBound) "IMPORT SCHEDULE" else "CONNECT CUMT",
+                                        subtitle = if (isBound) "一键同步正方教务课表" else "绑定矿大统一身份认证",
+                                        height = 44.dp,
+                                        onClick = {
+                                            if (isBound) onNavigate(Destination.CumtCourseImport)
+                                            else onNavigate(Destination.CumtAuth)
+                                        },
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                }
+                            }
+                            AtelierMetadataFooter(
+                                prefix = "CUMT ARCHIVE",
+                                detail = "南湖 · 文昌双校区直连 | 点击管理统一身份认证"
+                            )
+                        }
+                    }
+                } else {
                 val cardShape = RoundedCornerShape(24.dp)
                 Box(
                     modifier = Modifier
@@ -468,6 +620,7 @@ fun CampusDiscoverScreen(
                         )
                     }
                 }
+                }
             }
 
             // 校园卡 & 宿舍电量双实时看板（等高对齐）
@@ -530,9 +683,12 @@ fun CampusDiscoverScreen(
                             Spacer(Modifier.height(12.dp))
                             Text(
                                 text = if (cardInfo.updatedAtMillis > 0L) "¥ ${formatDecimal(cardInfo.balance)}" else "未查询",
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = CumtAccent.OCEAN.contentColor()
+                                style = MaterialTheme.typography.headlineSmall.copy(
+                                    fontFamily = if (isElegant) FontFamily.Serif else FontFamily.Default,
+                                    letterSpacing = if (isElegant) 0.6.sp else 0.sp
+                                ),
+                                fontWeight = if (isElegant) FontWeight.SemiBold else FontWeight.ExtraBold,
+                                color = if (isElegant) palette.ink else CumtAccent.OCEAN.contentColor()
                             )
                             Spacer(Modifier.weight(1f))
                             Spacer(Modifier.height(6.dp))
@@ -606,9 +762,16 @@ fun CampusDiscoverScreen(
                                 } else {
                                     "点击绑定"
                                 },
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = powerAccent.contentColor()
+                                style = MaterialTheme.typography.headlineSmall.copy(
+                                    fontFamily = if (isElegant) FontFamily.Serif else FontFamily.Default,
+                                    letterSpacing = if (isElegant) 0.6.sp else 0.sp
+                                ),
+                                fontWeight = if (isElegant) FontWeight.SemiBold else FontWeight.ExtraBold,
+                                color = when {
+                                    isElegant && powerLow -> palette.ruby
+                                    isElegant -> palette.ink
+                                    else -> powerAccent.contentColor()
+                                }
                             )
                             Spacer(Modifier.weight(1f))
                             Spacer(Modifier.height(6.dp))
@@ -791,6 +954,11 @@ fun CampusDiscoverScreen(
                             color = Color.White.copy(alpha = 0.86f)
                         )
                     }
+                } else if (isElegant) {
+                    AtelierSectionRule(
+                        englishTag = "SERVICES",
+                        chineseTitle = "矿大百宝箱"
+                    )
                 } else {
                     CumtSectionHeader(
                         title = "矿大百宝箱",
@@ -822,6 +990,7 @@ fun CampusDiscoverScreen(
             }
         }
         }
+    }
     }
 
     if (showVpnDialog) {
@@ -858,49 +1027,137 @@ private fun DiscoverToolCard(
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f),
     modifier: Modifier = Modifier
 ) {
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = CrystalAtelierPalette.current()
+
     CumtSurfaceCard(
         onClick = item.onClick,
         containerColor = containerColor,
         borderColor = borderColor,
         modifier = modifier
     ) {
-        Column(modifier = Modifier.padding(14.dp)) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
+        if (isElegant) {
+            Column(
+                modifier = Modifier.padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                CumtIconBadge(
-                    icon = item.icon,
-                    accent = item.accent,
-                    size = 42.dp,
-                    iconSize = 21.dp,
-                    cornerRadius = 13.dp
-                )
-                if (!item.badge.isNullOrBlank()) {
-                    CumtStatusPill(
-                        text = item.badge,
-                        containerColor = item.accent.containerColor(),
-                        contentColor = item.accent.contentColor()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(4.5.dp)
+                                .graphicsLayer { rotationZ = 45f }
+                                .background(palette.ruby)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(10.dp)
+                                .height(0.8.dp)
+                                .background(palette.hairlineStrong)
+                        )
+                        Text(
+                            text = item.englishTag,
+                            fontFamily = FontFamily.Serif,
+                            fontSize = 10.sp,
+                            letterSpacing = 1.6.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = palette.inkMuted,
+                            maxLines = 1
+                        )
+                    }
+                    Icon(
+                        imageVector = vectorResource(item.icon),
+                        contentDescription = null,
+                        tint = palette.ruby.copy(alpha = 0.85f),
+                        modifier = Modifier.size(18.dp)
                     )
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = item.title,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        letterSpacing = 0.4.sp,
+                        color = palette.ink,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
+                    )
+                    if (!item.badge.isNullOrBlank()) {
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color = palette.rubySoft,
+                            border = BorderStroke(0.6.dp, palette.ruby.copy(alpha = 0.35f))
+                        ) {
+                            Text(
+                                text = item.badge,
+                                fontSize = 9.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = palette.ruby,
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.5.dp),
+                                maxLines = 1
+                            )
+                        }
+                    }
+                }
+                Text(
+                    text = item.subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.inkSubtle,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = item.title,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(Modifier.height(3.dp))
-            Text(
-                text = item.subtitle,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+        } else {
+            Column(modifier = Modifier.padding(14.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
+                ) {
+                    CumtIconBadge(
+                        icon = item.icon,
+                        accent = item.accent,
+                        size = 42.dp,
+                        iconSize = 21.dp,
+                        cornerRadius = 13.dp
+                    )
+                    if (!item.badge.isNullOrBlank()) {
+                        CumtStatusPill(
+                            text = item.badge,
+                            containerColor = item.accent.containerColor(),
+                            contentColor = item.accent.contentColor()
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    text = item.title,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(Modifier.height(3.dp))
+                Text(
+                    text = item.subtitle,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
     }
 }

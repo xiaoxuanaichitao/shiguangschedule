@@ -95,18 +95,18 @@ fun CumtOnboardingDialog(
             targetDestination = Destination.NotificationSettings
         ),
         OnboardingSlide(
-            stepLabel = "第 3 步 · 个性化与壁纸",
-            title = "自由定制壁纸与课表样式",
-            description = "支持分别设置浅色/深色自定义背景，并可自由勾选周课表、今日课表、校园、我的各自是否同步壁纸。",
+            stepLabel = "第 3 步 · 双界面风格与个性化",
+            title = "经典拾光 & 晶曜雅韵自由切换",
+            description = "内置「经典拾光」与全新「晶曜雅韵」双界面风格，并支持自定义浅/深色壁纸与四页独立同步。",
             tips = listOf(
-                "入口：周课表右上角调色盘图标，或「我的」顶部第一张卡片",
+                "入口：「我的 / 设置」顶部卡片，随时一键切换经典与高雅界面",
                 "可微调格子高度、表头高度、圆角、卡片透明度与背景模糊",
                 "全局软件字号与课表网格字号互不干扰"
             ),
             icon = Res.drawable.palette_24px,
             accent = CumtAccent.VIOLET,
-            actionLabel = "去换壁纸与样式",
-            targetDestination = Destination.StyleSettings
+            actionLabel = "去切换风格与主题",
+            targetDestination = Destination.ThemeSettings
         ),
         OnboardingSlide(
             stepLabel = "第 4 步 · 矿大百宝箱 & AI 助手",

@@ -1,5 +1,6 @@
 package com.xingheyuzhuan.shiguangschedule.ui.schedule
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -46,8 +47,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -55,6 +58,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.xingheyuzhuan.shiguangschedule.Destination
 import com.xingheyuzhuan.shiguangschedule.data.db.main.CourseTable
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.data.model.schedule_style.ScheduleModeProto
 import com.xingheyuzhuan.shiguangschedule.navigation.AddEditCourseChannel
 import com.xingheyuzhuan.shiguangschedule.navigation.PresetCourseData
@@ -70,6 +74,9 @@ import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WallpaperHeader
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WeekSelectorBottomSheet
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.rememberScheduleGridState
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.model.MergedCourseBlock
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -112,6 +119,8 @@ fun WeeklyScheduleScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val isDark = LocalIsDarkTheme.current
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = CrystalAtelierPalette.current()
     LaunchedEffect(isDark) {
         viewModel.updateDarkTheme(isDark)
     }
@@ -222,7 +231,7 @@ fun WeeklyScheduleScreen(
     val systemNavigationBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val dynamicBottomOffset = systemNavigationBarInset + (88.dp * (1f - navHideFraction))
 
-    val screenBgModifier = if (!hasWallpaper) {
+    val screenBgModifier = if (!hasWallpaper && !isElegant) {
         if (isDark) {
             Modifier.background(MaterialTheme.colorScheme.background)
         } else {
@@ -237,6 +246,9 @@ fun WeeklyScheduleScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().then(screenBgModifier)) {
+        if (isElegant && !hasWallpaper) {
+            CrystalAtelierBackdrop(showCornerFiligree = false, accentIntensity = 0.72f)
+        }
         if (!hasSharedWallpaper && uiState.wallpaperVisuals.hasWallpaper) {
             ScheduleWallpaperBackdrop(visuals = uiState.wallpaperVisuals)
         }
@@ -266,10 +278,21 @@ fun WeeklyScheduleScreen(
                                     }
                                     .padding(horizontal = 6.dp, vertical = 4.dp)
                             ) {
+                                if (isElegant) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .graphicsLayer { rotationZ = 45f }
+                                            .background(if (hasWallpaper) Color.White else palette.ruby)
+                                    )
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                }
                                 Text(
                                     text = displayTitle,
-                                    fontSize = 21.sp,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    fontSize = if (isElegant) 19.sp else 21.sp,
+                                    fontFamily = if (isElegant) FontFamily.Serif else FontFamily.Default,
+                                    fontWeight = if (isElegant) FontWeight.SemiBold else FontWeight.ExtraBold,
+                                    letterSpacing = if (isElegant) 1.2.sp else 0.sp,
                                     color = titleTextColor,
                                     maxLines = 1,
                                     softWrap = false,
@@ -291,20 +314,29 @@ fun WeeklyScheduleScreen(
                                             pagerState.animateScrollToPage(INFINITE_PAGER_CENTER)
                                         }
                                     },
-                                    shape = CircleShape,
-                                    color = if (hasWallpaper) {
-                                        Color.White.copy(alpha = 0.22f)
+                                    shape = if (isElegant) RoundedCornerShape(6.dp) else CircleShape,
+                                    color = when {
+                                        hasWallpaper -> Color.White.copy(alpha = 0.22f)
+                                        isElegant -> palette.rubySoft
+                                        else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+                                    },
+                                    border = if (isElegant && !hasWallpaper) {
+                                        BorderStroke(0.75.dp, palette.ruby.copy(alpha = 0.45f))
                                     } else {
-                                        MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+                                        null
                                     }
                                 ) {
                                     Text(
-                                        text = "本周",
+                                        text = if (isElegant) "◆ 本周" else "本周",
                                         fontSize = 11.5.sp,
                                         fontWeight = FontWeight.SemiBold,
                                         maxLines = 1,
                                         softWrap = false,
-                                        color = if (hasWallpaper) Color.White else MaterialTheme.colorScheme.onPrimaryContainer,
+                                        color = when {
+                                            hasWallpaper -> Color.White
+                                            isElegant -> palette.ruby
+                                            else -> MaterialTheme.colorScheme.onPrimaryContainer
+                                        },
                                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
                                     )
                                 }

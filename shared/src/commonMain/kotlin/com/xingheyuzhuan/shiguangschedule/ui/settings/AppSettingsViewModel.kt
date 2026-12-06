@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.xingheyuzhuan.shiguangschedule.data.db.main.CourseTableConfig
 import com.xingheyuzhuan.shiguangschedule.data.model.AppSettingsModel
 import com.xingheyuzhuan.shiguangschedule.data.model.AppThemeMode
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.data.model.StartScreen
 import com.xingheyuzhuan.shiguangschedule.data.repository.AppSettingsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -173,6 +174,15 @@ class SettingsViewModel(
     fun onThemeModeChanged(newMode: AppThemeMode) {
         viewModelScope.launch {
             appSettingsRepository.updateThemeMode(newMode)
+        }
+    }
+
+    /**
+     * 切换应用界面风格（经典拾光 / 晶曜雅韵）
+     */
+    fun onAppUiStyleChanged(newStyle: AppUiStyle) {
+        viewModelScope.launch {
+            appSettingsRepository.updateAppUiStyle(newStyle)
         }
     }
 

@@ -37,7 +37,10 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.data.model.schedule_style.ScheduleModeProto
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
 import com.xingheyuzhuan.shiguangschedule.ui.theme.withDefaultFontScale
 import kotlinx.coroutines.delay
@@ -65,8 +68,14 @@ fun ScheduleGrid(
         val density = LocalDensity.current
         val isWideTablet = maxWidth >= 600.dp
         val isDark = LocalIsDarkTheme.current
+        val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+        val atelierPalette = CrystalAtelierPalette.current()
         val effectiveStyle = remember(style, isWideTablet) { style.resolvedForViewport(isWideTablet) }
-        val todayColumnTint = MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.08f else 0.045f)
+        val todayColumnTint = if (isElegant) {
+            atelierPalette.ruby.copy(alpha = if (isDark) 0.06f else 0.032f)
+        } else {
+            MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.08f else 0.045f)
+        }
         val effectiveOuterPadding = if (isWideTablet) {
             maxOf(effectiveStyle.courseBlockOuterPadding, 3.5.dp)
         } else {
@@ -93,10 +102,10 @@ fun ScheduleGrid(
         val maxGridSections = if (is24HourMode) 24 else viewState.timeSlots.size
 
         val totalGridHeight = effectiveStyle.sectionHeight * maxGridSections
-        val gridLineColor = if (effectiveStyle.hasWallpaper) {
-            androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
-        } else {
-            MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
+        val gridLineColor = when {
+            effectiveStyle.hasWallpaper -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
+            isElegant -> atelierPalette.hairline.copy(alpha = 0.72f)
+            else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
         }
         val strokeWidthPx = 1f
 

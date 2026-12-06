@@ -1,5 +1,6 @@
 package com.xingheyuzhuan.shiguangschedule.ui.settings
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.AlertDialog
@@ -42,17 +44,26 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.xingheyuzhuan.shiguangschedule.Destination
 import com.xingheyuzhuan.shiguangschedule.data.model.AppThemeMode
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.components.NativeNumberPicker
 import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtSectionHeader
 import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtSegmentedBar
 import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtSurfaceCard
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WallpaperHeaderTextShadow
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AtelierWelcomePortalDialog
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.UiStyleChooserCard
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -125,38 +136,87 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = CrystalAtelierPalette.current()
+    var showAtelierPortal by remember { mutableStateOf(false) }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-    val cardBgColor = if (hasSharedWallpaper) {
-        MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.82f)
-    } else {
-        MaterialTheme.colorScheme.surfaceContainerLow
+    val cardBgColor = when {
+        hasSharedWallpaper -> MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.82f)
+        isElegant -> palette.surface.copy(alpha = 0.94f)
+        else -> MaterialTheme.colorScheme.surfaceContainerLow
     }
-    val cardBorderColor = if (hasSharedWallpaper) {
-        Color.White.copy(alpha = 0.34f)
-    } else {
-        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
+    val cardBorderColor = when {
+        hasSharedWallpaper -> Color.White.copy(alpha = 0.34f)
+        isElegant -> palette.hairline
+        else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
     }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isElegant && !hasSharedWallpaper) {
+            CrystalAtelierBackdrop()
+        }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = if (hasSharedWallpaper) Color.Transparent else MaterialTheme.colorScheme.background,
+        containerColor = if (hasSharedWallpaper || isElegant) Color.Transparent else MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
-                    Text(
-                        text = stringResource(Res.string.title_schedule_settings),
-                        color = if (hasSharedWallpaper) Color.White else MaterialTheme.colorScheme.onSurface,
-                        fontWeight = if (hasSharedWallpaper) FontWeight.ExtraBold else FontWeight.SemiBold,
-                        style = MaterialTheme.typography.titleLarge.copy(
-                            shadow = if (hasSharedWallpaper) WallpaperHeaderTextShadow else null
+                    if (isElegant) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .size(5.5.dp)
+                                    .graphicsLayer { rotationZ = 45f }
+                                    .background(if (hasSharedWallpaper) Color.White else palette.ruby)
+                            )
+                            Text(
+                                text = "SETTINGS",
+                                fontFamily = FontFamily.Serif,
+                                fontSize = 15.sp,
+                                letterSpacing = 3.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = if (hasSharedWallpaper) Color.White else palette.ink,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    shadow = if (hasSharedWallpaper) WallpaperHeaderTextShadow else null
+                                )
+                            )
+                            Text(
+                                text = "//",
+                                fontSize = 12.sp,
+                                color = if (hasSharedWallpaper) Color.White.copy(alpha = 0.7f) else palette.ruby.copy(alpha = 0.75f)
+                            )
+                            Text(
+                                text = stringResource(Res.string.title_schedule_settings),
+                                fontSize = 13.5.sp,
+                                letterSpacing = 1.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = if (hasSharedWallpaper) Color.White.copy(alpha = 0.9f) else palette.inkMuted
+                            )
+                        }
+                    } else {
+                        Text(
+                            text = stringResource(Res.string.title_schedule_settings),
+                            color = if (hasSharedWallpaper) Color.White else MaterialTheme.colorScheme.onSurface,
+                            fontWeight = if (hasSharedWallpaper) FontWeight.ExtraBold else FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                shadow = if (hasSharedWallpaper) WallpaperHeaderTextShadow else null
+                            )
                         )
-                    )
+                    }
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = if (hasSharedWallpaper) Color.Transparent else MaterialTheme.colorScheme.surface,
-                    scrolledContainerColor = if (hasSharedWallpaper) Color.Black.copy(alpha = 0.24f) else MaterialTheme.colorScheme.surface
+                    containerColor = if (hasSharedWallpaper || isElegant) Color.Transparent else MaterialTheme.colorScheme.surface,
+                    scrolledContainerColor = when {
+                        hasSharedWallpaper -> Color.Black.copy(alpha = 0.24f)
+                        isElegant -> palette.canvasTop.copy(alpha = 0.92f)
+                        else -> MaterialTheme.colorScheme.surface
+                    }
                 )
             )
         }
@@ -205,6 +265,15 @@ fun SettingsScreen(
                     bottom = 88.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
                 )
             ) {
+                item {
+                    UiStyleChooserCard(
+                        currentStyle = appSettings.uiStyle,
+                        onStyleSelected = viewModel::onAppUiStyleChanged,
+                        onOpenPortalPreview = { showAtelierPortal = true },
+                        containerColor = cardBgColor,
+                        borderColor = cardBorderColor
+                    )
+                }
                 item {
                     AppearanceQuickSection(
                         selectedThemeMode = appSettings.themeMode,
@@ -313,7 +382,16 @@ fun SettingsScreen(
                     }
                 )
             }
+
+            if (showAtelierPortal) {
+                AtelierWelcomePortalDialog(
+                    currentStyle = appSettings.uiStyle,
+                    onSelectStyle = viewModel::onAppUiStyleChanged,
+                    onDismiss = { showAtelierPortal = false }
+                )
+            }
         }
+    }
     }
 }
 

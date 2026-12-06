@@ -103,6 +103,22 @@ enum class AppThemeMode(val value: String, val labelRes: StringResource) {
 }
 
 /**
+ * 应用界面视觉风格枚举
+ * - CLASSIC: 经典拾光（保留原有的 Material 3 卡片与壁纸风格）
+ * - ELEGANT: 晶曜雅韵（冰瓷留白、深红晶棱、香槟金细线与星轨几何的高雅风格）
+ */
+enum class AppUiStyle(val value: String) {
+    CLASSIC("CLASSIC"),
+    ELEGANT("ELEGANT");
+
+    companion object {
+        fun fromString(value: String?): AppUiStyle {
+            return entries.find { it.value == value } ?: CLASSIC
+        }
+    }
+}
+
+/**
  * 应用全局设置业务模型（DataStore 专用）
  * 集中管理业务字段、存储键 (Keys) 以及默认值。
  */
@@ -140,6 +156,9 @@ data class AppSettingsModel(
 
     /** 应用主题模式 */
     val themeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
+
+    /** 应用界面视觉风格（经典拾光 / 晶曜雅韵） */
+    val uiStyle: AppUiStyle = AppUiStyle.CLASSIC,
 
     /** 是否开启动态取色 (Material You) */
     val useDynamicColor: Boolean = false,
@@ -218,6 +237,8 @@ data class AppSettingsModel(
         val KEY_START_SCREEN = stringPreferencesKey("start_screen")
         /** 应用主题模式的存储键 */
         val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
+        /** 应用界面视觉风格的存储键 */
+        val KEY_APP_UI_STYLE = stringPreferencesKey("app_ui_style")
         /** 是否开启动态取色 (Material You) 的存储键 */
         val KEY_USE_DYNAMIC_COLOR = booleanPreferencesKey("use_dynamic_color")
         /** 自定义主题浅色主色的存储键 */
@@ -298,6 +319,7 @@ data class AppSettingsModel(
                 showNonCurrentWeekCourses = prefs[KEY_SHOW_NON_CURRENT_WEEK_COURSES] ?: d.showNonCurrentWeekCourses,
                 startScreen = prefs[KEY_START_SCREEN]?.let { StartScreen.fromString(it) } ?: d.startScreen,
                 themeMode = prefs[KEY_THEME_MODE]?.let { AppThemeMode.fromString(it) } ?: d.themeMode,
+                uiStyle = AppUiStyle.fromString(prefs[KEY_APP_UI_STYLE]),
                 useDynamicColor = prefs[KEY_USE_DYNAMIC_COLOR] ?: d.useDynamicColor,
                 customPrimaryColor = LightDarkValue(
                     light = prefs[KEY_CUSTOM_LIGHT_PRIMARY] ?: d.customPrimaryColor.light,

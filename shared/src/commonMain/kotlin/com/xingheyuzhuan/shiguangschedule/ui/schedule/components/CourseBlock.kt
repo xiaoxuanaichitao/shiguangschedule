@@ -39,8 +39,11 @@ import androidx.compose.ui.unit.sp
 import com.xingheyuzhuan.shiguangschedule.cumt.CumtParsers
 import com.xingheyuzhuan.shiguangschedule.data.db.main.CourseWithWeeks
 import com.xingheyuzhuan.shiguangschedule.data.db.main.TimeSlot
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.data.model.schedule_style.BorderTypeProto
 import com.xingheyuzhuan.shiguangschedule.data.model.schedule_style.ScheduleModeProto
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
 
 @Composable
@@ -54,7 +57,12 @@ fun CourseBlock(
 ) {
     val course = courseWrapper.course
     val isDarkTheme = LocalIsDarkTheme.current
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
     val isExam = course.id.startsWith(CumtParsers.EXAM_COURSE_ID_PREFIX)
+    val useAtelierBlock = isElegant && !style.hasWallpaper
+    val atelierTone = if (useAtelierBlock) {
+        CrystalAtelierPalette.courseTone(course.colorInt, isDarkTheme, isExam)
+    } else null
 
     // 颜色适配
     val colorIndex = course.colorInt.takeIf { it in style.courseColorMaps.indices }
@@ -69,11 +77,18 @@ fun CourseBlock(
     val fallbackColorAdapted: Color = if (isDarkTheme) style.courseColorMaps.first().dark else style.courseColorMaps.first().light
 
     val currentAlpha = if (isFloating) 0.95f else style.effectiveCourseAlpha
-    val baseColor = courseColorAdapted ?: fallbackColorAdapted
-    val textColor = style.courseTextColor ?: when {
+    val baseColor = atelierTone?.container ?: (courseColorAdapted ?: fallbackColorAdapted)
+    val textColor = when {
+        useAtelierBlock && style.courseTextColor == null -> atelierTone!!.titleInk
+        style.courseTextColor != null -> style.courseTextColor
         style.hasWallpaper -> Color.White
         baseColor.luminance() > 0.72f -> Color(0xFF1C242B)
         else -> Color.White
+    }
+    val subTextColor = if (useAtelierBlock && style.courseTextColor == null) {
+        atelierTone!!.subInk
+    } else {
+        textColor.copy(alpha = 0.92f)
     }
     val cardTextShadow = if (style.hasWallpaper && style.courseTextColor == null) WallpaperCardTextShadow else null
 
@@ -112,14 +127,18 @@ fun CourseBlock(
     val borderColor = if (isFloating) Color(0xFF2196F3) else MaterialTheme.colorScheme.outline
     val borderWidth = if (isFloating) 2.dp else 1.dp
     val borderAlpha = if (isFloating) 1.0f else currentAlpha
-    val shape = RoundedCornerShape(style.courseBlockCornerRadius)
-    val hasExplicitBorder = style.borderType != BorderTypeProto.BORDER_TYPE_NONE || isFloating
+    val effectiveCorner = if (useAtelierBlock) minOf(style.courseBlockCornerRadius, 8.dp) else style.courseBlockCornerRadius
+    val shape = RoundedCornerShape(effectiveCorner)
+    val hasExplicitBorder = style.borderType != BorderTypeProto.BORDER_TYPE_NONE || isFloating || useAtelierBlock
 
-    val borderModifier = when (style.borderType) {
-        BorderTypeProto.BORDER_TYPE_SOLID -> {
+    val borderModifier = when {
+        useAtelierBlock && !isFloating && style.borderType == BorderTypeProto.BORDER_TYPE_NONE -> {
+            Modifier.border(0.8.dp, atelierTone!!.border, shape)
+        }
+        style.borderType == BorderTypeProto.BORDER_TYPE_SOLID -> {
             Modifier.border(borderWidth, borderColor.copy(alpha = borderAlpha), shape)
         }
-        BorderTypeProto.BORDER_TYPE_DASHED -> {
+        style.borderType == BorderTypeProto.BORDER_TYPE_DASHED -> {
             Modifier.drawBehind {
                 val strokeWidth = borderWidth.toPx()
                 val dashPathEffect = PathEffect.dashPathEffect(floatArrayOf(20f, 10f), 0f)
@@ -157,13 +176,28 @@ fun CourseBlock(
             .then(borderModifier)
             .scheduleGlassCardSurface(
                 baseColor = baseColor,
-                alpha = currentAlpha,
-                cornerRadius = style.courseBlockCornerRadius,
+                alpha = if (useAtelierBlock) 1f else currentAlpha,
+                cornerRadius = effectiveCorner,
                 hasWallpaper = style.hasWallpaper,
                 glassEnabled = style.glassEnabled && (style.hasWallpaper || currentAlpha < 0.96f),
                 cardFrost = style.cardFrost,
                 customBorderApplied = hasExplicitBorder
             )
+            .let { mod ->
+                if (useAtelierBlock) {
+                    val accentBarColor = atelierTone!!.accent
+                    mod.drawBehind {
+                        val barW = 2.6.dp.toPx()
+                        drawRect(
+                            color = accentBarColor,
+                            topLeft = Offset(0f, 0f),
+                            size = androidx.compose.ui.geometry.Size(barW, size.height)
+                        )
+                    }
+                } else {
+                    mod
+                }
+            }
     ) {
         val isWideCell = maxWidth >= 96.dp
         val isTallWideCell = isWideCell && maxHeight >= 90.dp
@@ -182,26 +216,33 @@ fun CourseBlock(
             val widePos = androidx.compose.runtime.remember(course.position, style.removeLocationAt) {
                 formatCourseLocationCompact(course.position, style.removeLocationAt)
             }
-            val accentStripeColor = if (textColor == Color.White) {
-                Color.White.copy(alpha = 0.55f)
-            } else {
-                Color.Black.copy(alpha = 0.22f)
+            val accentStripeColor = when {
+                useAtelierBlock -> atelierTone!!.accent
+                textColor == Color.White -> Color.White.copy(alpha = 0.55f)
+                else -> Color.Black.copy(alpha = 0.22f)
             }
 
             Row(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 7.dp, vertical = 6.dp),
+                    .padding(
+                        start = if (useAtelierBlock) 9.dp else 7.dp,
+                        end = 7.dp,
+                        top = 6.dp,
+                        bottom = 6.dp
+                    ),
                 verticalAlignment = Alignment.Top
             ) {
-                Box(
-                    modifier = Modifier
-                        .width(3.dp)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(2.dp))
-                        .background(accentStripeColor)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
+                if (!useAtelierBlock) {
+                    Box(
+                        modifier = Modifier
+                            .width(3.dp)
+                            .fillMaxHeight()
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(accentStripeColor)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
                 Column(
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.Start,
@@ -228,7 +269,7 @@ fun CourseBlock(
                                 text = widePos,
                                 fontSize = wideSubSize,
                                 fontWeight = FontWeight.Medium,
-                                color = textColor.copy(alpha = 0.92f),
+                                color = subTextColor,
                                 maxLines = 2,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Start,
@@ -239,7 +280,7 @@ fun CourseBlock(
                             Text(
                                 text = course.teacher,
                                 fontSize = wideTimeSize,
-                                color = textColor.copy(alpha = 0.85f),
+                                color = subTextColor.copy(alpha = 0.85f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Start,
@@ -253,8 +294,8 @@ fun CourseBlock(
                             modifier = Modifier
                                 .padding(top = 2.dp)
                                 .background(
-                                    color = Color.Black.copy(alpha = 0.14f),
-                                    shape = RoundedCornerShape(6.dp)
+                                    color = if (useAtelierBlock) atelierTone!!.accent.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.14f),
+                                    shape = RoundedCornerShape(if (useAtelierBlock) 4.dp else 6.dp)
                                 )
                                 .padding(horizontal = 6.dp, vertical = 2.dp)
                         ) {
@@ -262,7 +303,7 @@ fun CourseBlock(
                                 text = wideTimeStr,
                                 fontSize = wideTimeSize,
                                 fontWeight = FontWeight.Medium,
-                                color = textColor.copy(alpha = 0.95f),
+                                color = if (useAtelierBlock) atelierTone!!.accent else textColor.copy(alpha = 0.95f),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 style = TextStyle(lineHeight = 1.1.em, shadow = cardTextShadow)
@@ -276,7 +317,12 @@ fun CourseBlock(
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = horizontalPad, vertical = style.courseBlockInnerPadding),
+                    .padding(
+                        start = if (useAtelierBlock) horizontalPad + 2.5.dp else horizontalPad,
+                        end = horizontalPad,
+                        top = style.courseBlockInnerPadding,
+                        bottom = style.courseBlockInnerPadding
+                    ),
                 horizontalAlignment = horizontalAlignment,
                 verticalArrangement = verticalArrangement
             ) {
@@ -284,7 +330,7 @@ fun CourseBlock(
                     Box(
                         modifier = Modifier
                             .background(
-                                color = Color.Black.copy(alpha = 0.16f),
+                                color = if (useAtelierBlock) atelierTone!!.accent.copy(alpha = 0.12f) else Color.Black.copy(alpha = 0.16f),
                                 shape = RoundedCornerShape(4.dp)
                             )
                             .padding(horizontal = 4.dp, vertical = 1.dp)
@@ -292,7 +338,7 @@ fun CourseBlock(
                         Text(
                             text = timeTextToShow,
                             fontSize = sTime,
-                            color = textColor,
+                            color = if (useAtelierBlock) atelierTone!!.accent else textColor,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             textAlign = textAlign,
@@ -322,7 +368,7 @@ fun CourseBlock(
                     Text(
                         text = course.teacher,
                         fontSize = sSub,
-                        color = textColor.copy(alpha = 0.92f),
+                        color = subTextColor,
                         textAlign = textAlign,
                         overflow = TextOverflow.Ellipsis,
                         style = TextStyle(lineHeight = 1.15.em, shadow = cardTextShadow)
@@ -336,7 +382,7 @@ fun CourseBlock(
                     Text(
                         text = formattedPos,
                         fontSize = sSub,
-                        color = textColor.copy(alpha = 0.92f),
+                        color = subTextColor,
                         textAlign = textAlign,
                         overflow = TextOverflow.Ellipsis,
                         style = TextStyle(lineHeight = 1.20.em, shadow = cardTextShadow)

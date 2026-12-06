@@ -59,11 +59,16 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xingheyuzhuan.shiguangschedule.Destination
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.FacetedCrystalEmblem
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
 import shiguangschedule.shared.generated.resources.Res
@@ -152,6 +157,8 @@ fun AdaptiveNavigationScaffold(
     }
 
     val layoutType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = CrystalAtelierPalette.current()
 
     Box(modifier = modifier.fillMaxSize()) {
         when (layoutType) {
@@ -171,16 +178,18 @@ fun AdaptiveNavigationScaffold(
                             contentAlignment = Alignment.Center
                         ) {
                             Surface(
-                                shape = RoundedCornerShape(26.dp),
+                                shape = RoundedCornerShape(if (isElegant) 14.dp else 26.dp),
                                 color = when {
                                     isTransparent -> Color.Transparent
-                                    isFrostedGlass -> Color(0xFF141820).copy(alpha = 0.48f)
+                                    isFrostedGlass -> Color(0xFF141820).copy(alpha = 0.52f)
+                                    isElegant -> palette.surface.copy(alpha = 0.96f)
                                     else -> MaterialTheme.colorScheme.surfaceContainerLow
                                 },
-                                shadowElevation = if (isTransparent || isFrostedGlass) 0.dp else 4.dp,
+                                shadowElevation = if (isTransparent || isFrostedGlass || isElegant) 0.dp else 4.dp,
                                 border = when {
                                     isTransparent -> null
                                     isFrostedGlass -> BorderStroke(0.9.dp, Color.White.copy(alpha = 0.28f))
+                                    isElegant -> BorderStroke(0.85.dp, palette.hairline)
                                     else -> BorderStroke(
                                         1.dp,
                                         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.36f)
@@ -192,24 +201,36 @@ fun AdaptiveNavigationScaffold(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
+                                    if (isElegant) {
+                                        FacetedCrystalEmblem(size = 38.dp, animated = false)
+                                        Box(
+                                            modifier = Modifier
+                                                .width(26.dp)
+                                                .height(0.8.dp)
+                                                .background(if (isFrostedGlass) Color.White.copy(alpha = 0.25f) else palette.hairline)
+                                        )
+                                    }
                                     navItems.forEach { item ->
                                         key(item.destination) {
                                             val isSelected = currentDestination::class == item.destination::class
                                             val itemBg = when {
                                                 !isSelected -> Color.Transparent
                                                 isFrostedGlass -> Color.White.copy(alpha = 0.22f)
+                                                isElegant -> palette.rubySoft
                                                 else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
                                             }
                                             val itemTint = when {
                                                 isFrostedGlass && isSelected -> Color.White
                                                 isFrostedGlass -> Color.White.copy(alpha = 0.78f)
+                                                isElegant && isSelected -> palette.ruby
+                                                isElegant -> palette.inkMuted
                                                 isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
                                                 else -> MaterialTheme.colorScheme.onSurfaceVariant
                                             }
                                             Column(
                                                 modifier = Modifier
                                                     .width(60.dp)
-                                                    .clip(RoundedCornerShape(16.dp))
+                                                    .clip(RoundedCornerShape(if (isElegant) 9.dp else 16.dp))
                                                     .background(itemBg)
                                                     .clickable(
                                                         interactionSource = remember { MutableInteractionSource() },
@@ -219,16 +240,25 @@ fun AdaptiveNavigationScaffold(
                                                 horizontalAlignment = Alignment.CenterHorizontally,
                                                 verticalArrangement = Arrangement.spacedBy(4.dp)
                                             ) {
+                                                if (isElegant && isSelected) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .size(5.dp)
+                                                            .graphicsLayer { rotationZ = 45f }
+                                                            .background(if (isFrostedGlass) Color.White else palette.ruby)
+                                                    )
+                                                }
                                                 Icon(
                                                     imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
                                                     contentDescription = item.label,
                                                     tint = itemTint,
-                                                    modifier = Modifier.size(22.dp)
+                                                    modifier = Modifier.size(if (isElegant) 20.dp else 22.dp)
                                                 )
                                                 Text(
                                                     text = item.label,
                                                     color = itemTint,
                                                     fontSize = 11.sp,
+                                                    letterSpacing = if (isElegant) 0.6.sp else 0.sp,
                                                     fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
                                                     maxLines = 1
                                                 )
@@ -275,31 +305,43 @@ fun AdaptiveNavigationScaffold(
                             contentAlignment = Alignment.Center
                         ) {
                             Surface(
-                                shape = CircleShape,
+                                shape = if (isElegant) RoundedCornerShape(14.dp) else CircleShape,
                                 color = when {
                                     isTransparent -> Color.Transparent
-                                    isFrostedGlass -> Color(0xFF141820).copy(alpha = 0.50f)
+                                    isFrostedGlass -> Color(0xFF141820).copy(alpha = 0.54f)
+                                    isElegant -> palette.surface.copy(alpha = 0.96f)
                                     else -> NavigationBarDefaults.containerColor
                                 },
-                                shadowElevation = if (isTransparent || isFrostedGlass) 0.dp else 6.dp,
-                                tonalElevation = if (isFrostedGlass) 0.dp else 3.dp,
+                                shadowElevation = if (isTransparent || isFrostedGlass || isElegant) 0.dp else 6.dp,
+                                tonalElevation = if (isFrostedGlass || isElegant) 0.dp else 3.dp,
                                 border = when {
                                     isTransparent -> null
                                     isFrostedGlass -> BorderStroke(0.9.dp, Color.White.copy(alpha = 0.34f))
+                                    isElegant -> BorderStroke(0.85.dp, palette.hairlineStrong.copy(alpha = 0.72f))
                                     else -> BorderStroke(
                                         1.dp,
                                         MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
                                     )
                                 }
                             ) {
-                                FixedWidthNavBarContainer(
-                                    navItems = navItems,
-                                    currentDestination = currentDestination,
-                                    onTabSelected = onTabSelected,
-                                    isFrostedGlass = isFrostedGlass,
-                                    minSpacing = 4.dp,
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
-                                )
+                                if (isElegant) {
+                                    AtelierBottomNavRow(
+                                        navItems = navItems,
+                                        currentDestination = currentDestination,
+                                        onTabSelected = onTabSelected,
+                                        isFrostedGlass = isFrostedGlass,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                    )
+                                } else {
+                                    FixedWidthNavBarContainer(
+                                        navItems = navItems,
+                                        currentDestination = currentDestination,
+                                        onTabSelected = onTabSelected,
+                                        isFrostedGlass = isFrostedGlass,
+                                        minSpacing = 4.dp,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -308,6 +350,78 @@ fun AdaptiveNavigationScaffold(
 
             else -> {
                 content(PaddingValues(0.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun AtelierBottomNavRow(
+    navItems: List<NavItemData>,
+    currentDestination: Destination,
+    onTabSelected: (Destination) -> Unit,
+    isFrostedGlass: Boolean,
+    modifier: Modifier = Modifier
+) {
+    val palette = CrystalAtelierPalette.current()
+    Row(
+        modifier = modifier,
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        navItems.forEach { item ->
+            key(item.destination) {
+                val isSelected = currentDestination::class == item.destination::class
+                val bgColor = when {
+                    !isSelected -> Color.Transparent
+                    isFrostedGlass -> Color.White.copy(alpha = 0.20f)
+                    else -> palette.rubySoft
+                }
+                val tintColor = when {
+                    isFrostedGlass && isSelected -> Color.White
+                    isFrostedGlass -> Color.White.copy(alpha = 0.76f)
+                    isSelected -> palette.ruby
+                    else -> palette.inkMuted
+                }
+                Row(
+                    modifier = Modifier
+                        .height(38.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(bgColor)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null
+                        ) { if (!isSelected) onTabSelected(item.destination) }
+                        .padding(horizontal = if (isSelected) 13.dp else 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    if (isSelected) {
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .graphicsLayer { rotationZ = 45f }
+                                .background(if (isFrostedGlass) Color.White else palette.ruby)
+                        )
+                    }
+                    Icon(
+                        imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                        contentDescription = item.label,
+                        tint = tintColor,
+                        modifier = Modifier.size(19.dp)
+                    )
+                    if (isSelected) {
+                        Text(
+                            text = item.label,
+                            color = tintColor,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 0.8.sp,
+                            maxLines = 1,
+                            softWrap = false
+                        )
+                    }
+                }
             }
         }
     }

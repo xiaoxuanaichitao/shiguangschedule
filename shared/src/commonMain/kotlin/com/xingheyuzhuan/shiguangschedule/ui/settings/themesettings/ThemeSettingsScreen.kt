@@ -53,12 +53,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.xingheyuzhuan.shiguangschedule.data.model.AppThemeMode
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.components.AdvancedColorPicker
 import com.xingheyuzhuan.shiguangschedule.ui.components.ColorPickerConfig
 import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtSurfaceCard
 import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtTopBar
 import com.xingheyuzhuan.shiguangschedule.ui.settings.SettingsViewModel
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AtelierWelcomePortalDialog
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
+import com.xingheyuzhuan.shiguangschedule.ui.theme.UiStyleChooserCard
 import com.xingheyuzhuan.shiguangschedule.ui.theme.supportsDynamicColor
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -83,13 +86,14 @@ fun ThemeSettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val settings = uiState.appSettings
+    var showAtelierPortal by remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
         topBar = {
             CumtTopBar(
                 title = stringResource(Res.string.theme_settings_title),
-                subtitle = "支持浅色 / 深色 / 跟随系统切换与个性化主色",
+                subtitle = "支持经典 / 晶曜雅韵双界面风格、深浅色与个性化主色",
                 onBack = onBack
             )
         }
@@ -102,6 +106,13 @@ fun ThemeSettingsScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
+            // 界面视觉风格选择（经典拾光 / 晶曜雅韵）
+            UiStyleChooserCard(
+                currentStyle = settings.uiStyle,
+                onStyleSelected = viewModel::onAppUiStyleChanged,
+                onOpenPortalPreview = { showAtelierPortal = true }
+            )
+
             // 主题模式选择
             CumtSurfaceCard(modifier = Modifier.fillMaxWidth()) {
                 Column(
@@ -122,50 +133,67 @@ fun ThemeSettingsScreen(
                 onScaleChanged = viewModel::onAppUiFontScaleChanged
             )
 
-            // 动态取色 (利用跨平台 supportsDynamicColor 统一处理)
-            if (supportsDynamicColor) {
-                DynamicColorToggle(
-                    enabled = settings.useDynamicColor,
-                    onEnabledChange = { viewModel.onUseDynamicColorChanged(it) }
-                )
-            }
-
-            // 自定义主色调选择
-            val showColorPicker = !supportsDynamicColor || !settings.useDynamicColor
-
-            AnimatedVisibility(
-                visible = showColorPicker,
-                enter = expandVertically(),
-                exit = shrinkVertically()
-            ) {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                    SectionHeader(stringResource(Res.string.custom_color_title))
-
-                    val isDark = LocalIsDarkTheme.current
-
-                    if (isDark) {
-                        ColorPickerItem(
-                            label = stringResource(Res.string.dark_primary_color),
-                            currentColor = Color(settings.customPrimaryColor.dark),
-                            onColorChanged = { viewModel.onCustomDarkPrimaryChanged(it) },
-                            onReset = { viewModel.onCustomDarkPrimaryChanged() }
-                        )
-                    } else {
-                        ColorPickerItem(
-                            label = stringResource(Res.string.light_primary_color),
-                            currentColor = Color(settings.customPrimaryColor.light),
-                            onColorChanged = { viewModel.onCustomLightPrimaryChanged(it) },
-                            onReset = { viewModel.onCustomLightPrimaryChanged() }
+            // 动态取色与自定义主色（仅经典拾光模式生效；晶曜雅韵采用专属冰瓷深红金典配色）
+            if (settings.uiStyle == AppUiStyle.ELEGANT) {
+                CumtSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        SectionHeader("晶曜雅韵专属色板")
+                        Text(
+                            text = "当前已启用「晶曜雅韵」高雅风格：浅色采用冰瓷白 + 深红晶棱 + 香槟金，深色采用玄曜夜 + 绯红微光。如需自由选取动态/自定义种子色，可随时切回「经典拾光」。",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-
-                    Text(
-                        text = stringResource(Res.string.theme_color_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 4.dp)
+                }
+            } else {
+                // 动态取色 (利用跨平台 supportsDynamicColor 统一处理)
+                if (supportsDynamicColor) {
+                    DynamicColorToggle(
+                        enabled = settings.useDynamicColor,
+                        onEnabledChange = { viewModel.onUseDynamicColorChanged(it) }
                     )
+                }
+
+                // 自定义主色调选择
+                val showColorPicker = !supportsDynamicColor || !settings.useDynamicColor
+
+                AnimatedVisibility(
+                    visible = showColorPicker,
+                    enter = expandVertically(),
+                    exit = shrinkVertically()
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                        SectionHeader(stringResource(Res.string.custom_color_title))
+
+                        val isDark = LocalIsDarkTheme.current
+
+                        if (isDark) {
+                            ColorPickerItem(
+                                label = stringResource(Res.string.dark_primary_color),
+                                currentColor = Color(settings.customPrimaryColor.dark),
+                                onColorChanged = { viewModel.onCustomDarkPrimaryChanged(it) },
+                                onReset = { viewModel.onCustomDarkPrimaryChanged() }
+                            )
+                        } else {
+                            ColorPickerItem(
+                                label = stringResource(Res.string.light_primary_color),
+                                currentColor = Color(settings.customPrimaryColor.light),
+                                onColorChanged = { viewModel.onCustomLightPrimaryChanged(it) },
+                                onReset = { viewModel.onCustomLightPrimaryChanged() }
+                            )
+                        }
+
+                        Text(
+                            text = stringResource(Res.string.theme_color_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                    }
                 }
             }
             Spacer(
@@ -174,6 +202,14 @@ fun ThemeSettingsScreen(
                 )
             )
         }
+    }
+
+    if (showAtelierPortal) {
+        AtelierWelcomePortalDialog(
+            currentStyle = settings.uiStyle,
+            onSelectStyle = viewModel::onAppUiStyleChanged,
+            onDismiss = { showAtelierPortal = false }
+        )
     }
 }
 

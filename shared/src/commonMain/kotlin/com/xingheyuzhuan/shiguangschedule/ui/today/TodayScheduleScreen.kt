@@ -7,11 +7,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -45,13 +47,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xingheyuzhuan.shiguangschedule.Destination
 import com.xingheyuzhuan.shiguangschedule.cumt.CumtExamItem
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.data.model.ScheduleGridStyle
 import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtAccent
 import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtStatusPill
@@ -61,6 +66,12 @@ import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WallpaperCardTe
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WallpaperHeaderTextShadow
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WallpaperVisualConfig
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.scheduleGlassCardSurface
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AtelierMetadataFooter
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalPrismButton
+import com.xingheyuzhuan.shiguangschedule.ui.theme.FacetedCrystalEmblem
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
@@ -109,6 +120,8 @@ fun TodayScheduleScreen(
     val wallpaperVisuals by viewModel.wallpaperVisuals.collectAsState()
     val upcomingExamHint by viewModel.upcomingExamHint.collectAsState()
     val isDark = LocalIsDarkTheme.current
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = CrystalAtelierPalette.current()
 
     LaunchedEffect(isDark) {
         viewModel.updateDarkTheme(isDark)
@@ -124,7 +137,7 @@ fun TodayScheduleScreen(
     val headerTitleColor = customPageColor ?: if (hasWallpaper) Color.White else MaterialTheme.colorScheme.onSurface
     val headerShadow = if (hasWallpaper && customPageColor == null) WallpaperHeaderTextShadow else null
 
-    val fallbackBgModifier = if (!hasWallpaper) {
+    val fallbackBgModifier = if (!hasWallpaper && !isElegant) {
         if (isDark) {
             Modifier.background(MaterialTheme.colorScheme.background)
         } else {
@@ -137,6 +150,9 @@ fun TodayScheduleScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().then(fallbackBgModifier)) {
+        if (isElegant && !hasWallpaper) {
+            CrystalAtelierBackdrop()
+        }
         if (!hasSharedWallpaper && wallpaperVisuals.hasWallpaper) {
             ScheduleWallpaperBackdrop(visuals = wallpaperVisuals)
         }
@@ -147,12 +163,48 @@ fun TodayScheduleScreen(
             topBar = {
                 CenterAlignedTopAppBar(
                     title = {
-                        Text(
-                            text = stringResource(Res.string.title_today_schedule),
-                            style = MaterialTheme.typography.titleLarge.copy(shadow = headerShadow),
-                            fontWeight = FontWeight.ExtraBold,
-                            color = headerTitleColor
-                        )
+                        if (isElegant) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(5.5.dp)
+                                        .graphicsLayer { rotationZ = 45f }
+                                        .background(if (hasWallpaper) Color.White else palette.ruby)
+                                )
+                                Text(
+                                    text = "TODAY",
+                                    fontFamily = FontFamily.Serif,
+                                    fontSize = 15.sp,
+                                    letterSpacing = 3.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = headerTitleColor,
+                                    style = TextStyle(shadow = headerShadow)
+                                )
+                                Text(
+                                    text = "//",
+                                    fontSize = 12.sp,
+                                    color = if (hasWallpaper) Color.White.copy(alpha = 0.7f) else palette.ruby.copy(alpha = 0.75f)
+                                )
+                                Text(
+                                    text = stringResource(Res.string.title_today_schedule),
+                                    fontSize = 13.5.sp,
+                                    letterSpacing = 1.sp,
+                                    fontWeight = FontWeight.Medium,
+                                    color = headerTitleColor.copy(alpha = 0.85f),
+                                    style = TextStyle(shadow = headerShadow)
+                                )
+                            }
+                        } else {
+                            Text(
+                                text = stringResource(Res.string.title_today_schedule),
+                                style = MaterialTheme.typography.titleLarge.copy(shadow = headerShadow),
+                                fontWeight = FontWeight.ExtraBold,
+                                color = headerTitleColor
+                            )
+                        }
                     },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
@@ -177,7 +229,8 @@ fun TodayScheduleScreen(
                             isDark = isDark,
                             modifier = Modifier.widthIn(max = 760.dp),
                             upcomingExamHint = upcomingExamHint,
-                            onExamHintClick = { onNavigate(Destination.CumtExams) }
+                            onExamHintClick = { onNavigate(Destination.CumtExams) },
+                            onOpenWeeklySchedule = { onNavigate(Destination.CourseSchedule) }
                         )
                     }
                 }
@@ -194,8 +247,11 @@ fun TodayContent(
     isDark: Boolean,
     modifier: Modifier = Modifier,
     upcomingExamHint: CumtExamItem? = null,
-    onExamHintClick: () -> Unit = {}
+    onExamHintClick: () -> Unit = {},
+    onOpenWeeklySchedule: () -> Unit = {}
 ) {
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = CrystalAtelierPalette.current()
     val currentTime = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time }
 
     val targetScrollIndex = remember(state.courses, currentTime) {
@@ -275,18 +331,77 @@ fun TodayContent(
         }
         val headerShadow = if (hasWallpaper && customPageColor == null) WallpaperHeaderTextShadow else null
 
-        Column(modifier = Modifier.padding(vertical = 8.dp)) {
-            Text(
-                text = dateStr,
-                style = MaterialTheme.typography.titleMedium.copy(shadow = headerShadow),
-                fontWeight = FontWeight.Bold,
-                color = pagePrimaryText
-            )
-            Text(
-                text = subTitle,
-                style = MaterialTheme.typography.labelMedium.copy(shadow = headerShadow),
-                color = pageSecondaryText
-            )
+        if (isElegant) {
+            val weekDayName = weekDays.getOrNull(state.today.dayOfWeek.isoDayNumber - 1).orEmpty()
+            val formattedNumDate = "${year}.${month.padStart(2, '0')}.${day.padStart(2, '0')}"
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 6.dp, bottom = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Bottom,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column {
+                        Text(
+                            text = formattedNumDate,
+                            fontFamily = FontFamily.Serif,
+                            fontSize = 26.sp,
+                            letterSpacing = 2.2.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = pagePrimaryText,
+                            style = TextStyle(shadow = headerShadow)
+                        )
+                        Text(
+                            text = "$weekDayName · $subTitle",
+                            fontSize = 12.sp,
+                            letterSpacing = 0.8.sp,
+                            color = pageSecondaryText,
+                            style = TextStyle(shadow = headerShadow)
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(6.dp),
+                        color = if (hasWallpaper) Color.Black.copy(alpha = 0.28f) else palette.rubySoft,
+                        border = BorderStroke(
+                            0.75.dp,
+                            if (hasWallpaper) Color.White.copy(alpha = 0.35f) else palette.ruby.copy(alpha = 0.35f)
+                        )
+                    ) {
+                        Text(
+                            text = "${state.courses.size} 节课程",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = 0.8.sp,
+                            color = if (hasWallpaper) Color.White else palette.ruby,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+                if (!hasWallpaper) {
+                    AtelierMetadataFooter(
+                        prefix = "SCHEDULE",
+                        detail = "CUMT SHIGUANG · 今日课程档案"
+                    )
+                }
+            }
+        } else {
+            Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                Text(
+                    text = dateStr,
+                    style = MaterialTheme.typography.titleMedium.copy(shadow = headerShadow),
+                    fontWeight = FontWeight.Bold,
+                    color = pagePrimaryText
+                )
+                Text(
+                    text = subTitle,
+                    style = MaterialTheme.typography.labelMedium.copy(shadow = headerShadow),
+                    color = pageSecondaryText
+                )
+            }
         }
 
         if (upcomingExamHint != null) {
@@ -360,7 +475,11 @@ fun TodayContent(
         Spacer(modifier = Modifier.height(10.dp))
 
         if (state.courses.isEmpty()) {
-            EmptyStateView(hasWallpaper = hasWallpaper, textColor = pageSecondaryText)
+            EmptyStateView(
+                hasWallpaper = hasWallpaper,
+                textColor = pageSecondaryText,
+                onOpenWeeklySchedule = onOpenWeeklySchedule
+            )
         } else {
             LazyColumn(
                 state = scrollState,
@@ -430,6 +549,13 @@ fun CourseTimelineItem(
     }
     val timeShadow = if (hasWallpaper && customPageColor == null) WallpaperHeaderTextShadow else null
 
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = CrystalAtelierPalette.current()
+    val useAtelierCard = isElegant && !hasWallpaper
+    val atelierTone = remember(model.course.colorInt, isDark) {
+        CrystalAtelierPalette.courseTone(model.course.colorInt, isDark)
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -448,94 +574,199 @@ fun CourseTimelineItem(
             Text(
                 text = model.startTime ?: EMPTY_TIME_PLACEHOLDER,
                 style = MaterialTheme.typography.titleMedium.copy(
+                    fontFamily = if (isElegant) FontFamily.Serif else FontFamily.Default,
                     fontSize = 17.sp,
+                    letterSpacing = if (isElegant) 0.6.sp else 0.sp,
                     textDecoration = if (isFinished) TextDecoration.LineThrough else null,
                     shadow = timeShadow
                 ),
-                fontWeight = FontWeight.Bold,
+                fontWeight = if (isElegant) FontWeight.SemiBold else FontWeight.Bold,
                 color = timePrimaryColor
             )
             Text(
                 text = model.endTime ?: EMPTY_TIME_PLACEHOLDER,
-                style = MaterialTheme.typography.labelSmall.copy(shadow = timeShadow),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontFamily = if (isElegant) FontFamily.Serif else FontFamily.Default,
+                    shadow = timeShadow
+                ),
                 color = timeSecondaryColor
             )
         }
 
-        Spacer(modifier = Modifier.width(12.dp))
+        if (isElegant) {
+            Column(
+                modifier = Modifier.width(24.dp).padding(top = 9.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(7.dp)
+                        .graphicsLayer { rotationZ = 45f }
+                        .background(if (isFinished) Color.Transparent else atelierTone.accent)
+                        .border(1.dp, if (isFinished) palette.hairlineStrong else atelierTone.accent)
+                )
+                Spacer(Modifier.height(6.dp))
+                Box(
+                    modifier = Modifier
+                        .width(0.8.dp)
+                        .height(48.dp)
+                        .background(palette.hairline)
+                )
+            }
+        } else {
+            Spacer(modifier = Modifier.width(12.dp))
+        }
 
         Column(modifier = Modifier.weight(1f)) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .scheduleGlassCardSurface(
-                        baseColor = if (isFinished && hasWallpaper) {
-                            androidx.compose.ui.graphics.lerp(themeColor, Color(0xFF2B3442), 0.35f)
-                        } else {
-                            themeColor
-                        },
-                        alpha = effectiveAlpha,
-                        cornerRadius = cardCorner,
-                        hasWallpaper = hasWallpaper,
-                        glassEnabled = wallpaperVisuals.glassEnabled && (hasWallpaper || effectiveAlpha < 0.96f),
-                        cardFrost = wallpaperVisuals.cardFrost
-                    )
-            ) {
-                Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            if (useAtelierCard) {
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = atelierTone.container,
+                    border = BorderStroke(0.85.dp, atelierTone.border),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(IntrinsicSize.Min)
                     ) {
-                        Text(
-                            text = model.course.name,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                textDecoration = if (isFinished) TextDecoration.LineThrough else null,
-                                shadow = cardTextShadow
-                            ),
-                            fontWeight = FontWeight.Bold,
-                            color = cardTextColor,
-                            modifier = Modifier.weight(1f)
+                        Box(
+                            modifier = Modifier
+                                .width(3.5.dp)
+                                .fillMaxHeight()
+                                .background(atelierTone.accent)
                         )
-                        if (isFinished) {
-                            CumtStatusPill(
-                                text = "已结束",
-                                containerColor = Color.Black.copy(alpha = 0.22f),
-                                contentColor = cardTextColor.copy(alpha = 0.92f)
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(horizontal = 14.dp, vertical = 12.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = model.course.name,
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        textDecoration = if (isFinished) TextDecoration.LineThrough else null
+                                    ),
+                                    fontWeight = FontWeight.SemiBold,
+                                    letterSpacing = 0.4.sp,
+                                    color = atelierTone.titleInk,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (isFinished) {
+                                    Text(
+                                        text = "FINISHED",
+                                        fontFamily = FontFamily.Serif,
+                                        fontSize = 9.sp,
+                                        letterSpacing = 1.2.sp,
+                                        color = palette.inkSubtle
+                                    )
+                                }
+                            }
+                            if (model.course.position.isNotBlank()) {
+                                Text(
+                                    text = stringResource(Res.string.course_position_prefix, model.course.position),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = atelierTone.subInk
+                                )
+                            }
+                            val subMeta = buildList {
+                                if (model.course.teacher.isNotBlank()) {
+                                    add(stringResource(Res.string.course_teacher_prefix, model.course.teacher))
+                                }
+                                val credit = model.course.credit
+                                if (credit != null && credit > 0f) {
+                                    val creditValStr = if (credit % 1f == 0f) credit.toInt().toString() else credit.toString()
+                                    add("${stringResource(Res.string.label_credit)} $creditValStr")
+                                }
+                            }.joinToString("  ·  ")
+                            if (subMeta.isNotBlank()) {
+                                Text(
+                                    text = subMeta,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = palette.inkSubtle
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .scheduleGlassCardSurface(
+                            baseColor = if (isFinished && hasWallpaper) {
+                                androidx.compose.ui.graphics.lerp(themeColor, Color(0xFF2B3442), 0.35f)
+                            } else {
+                                themeColor
+                            },
+                            alpha = effectiveAlpha,
+                            cornerRadius = cardCorner,
+                            hasWallpaper = hasWallpaper,
+                            glassEnabled = wallpaperVisuals.glassEnabled && (hasWallpaper || effectiveAlpha < 0.96f),
+                            cardFrost = wallpaperVisuals.cardFrost
+                        )
+                ) {
+                    Column(modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text(
+                                text = model.course.name,
+                                style = MaterialTheme.typography.titleMedium.copy(
+                                    textDecoration = if (isFinished) TextDecoration.LineThrough else null,
+                                    shadow = cardTextShadow
+                                ),
+                                fontWeight = FontWeight.Bold,
+                                color = cardTextColor,
+                                modifier = Modifier.weight(1f)
+                            )
+                            if (isFinished) {
+                                CumtStatusPill(
+                                    text = "已结束",
+                                    containerColor = Color.Black.copy(alpha = 0.22f),
+                                    contentColor = cardTextColor.copy(alpha = 0.92f)
+                                )
+                            }
+                        }
+
+                        if (model.course.position.isNotBlank()) {
+                            Text(
+                                text = stringResource(Res.string.course_position_prefix, model.course.position),
+                                style = MaterialTheme.typography.bodySmall.copy(shadow = cardTextShadow),
+                                color = cardSubTextColor,
+                                modifier = Modifier.padding(top = 3.dp)
                             )
                         }
-                    }
 
-                    if (model.course.position.isNotBlank()) {
-                        Text(
-                            text = stringResource(Res.string.course_position_prefix, model.course.position),
-                            style = MaterialTheme.typography.bodySmall.copy(shadow = cardTextShadow),
-                            color = cardSubTextColor,
-                            modifier = Modifier.padding(top = 3.dp)
-                        )
-                    }
-
-                    if (model.course.teacher.isNotBlank()) {
-                        Text(
-                            text = stringResource(Res.string.course_teacher_prefix, model.course.teacher),
-                            style = MaterialTheme.typography.bodySmall.copy(shadow = cardTextShadow),
-                            color = cardSubTextColor
-                        )
-                    }
-
-                    val credit = model.course.credit
-                    if (credit != null && credit > 0f) {
-                        val creditValStr = if (credit % 1f == 0f) {
-                            credit.toInt().toString()
-                        } else {
-                            credit.toString()
+                        if (model.course.teacher.isNotBlank()) {
+                            Text(
+                                text = stringResource(Res.string.course_teacher_prefix, model.course.teacher),
+                                style = MaterialTheme.typography.bodySmall.copy(shadow = cardTextShadow),
+                                color = cardSubTextColor
+                            )
                         }
-                        val creditLabel = stringResource(Res.string.label_credit)
-                        Text(
-                            text = "$creditLabel: $creditValStr",
-                            style = MaterialTheme.typography.bodySmall.copy(shadow = cardTextShadow),
-                            color = cardSubTextColor
-                        )
+
+                        val credit = model.course.credit
+                        if (credit != null && credit > 0f) {
+                            val creditValStr = if (credit % 1f == 0f) {
+                                credit.toInt().toString()
+                            } else {
+                                credit.toString()
+                            }
+                            val creditLabel = stringResource(Res.string.label_credit)
+                            Text(
+                                text = "$creditLabel: $creditValStr",
+                                style = MaterialTheme.typography.bodySmall.copy(shadow = cardTextShadow),
+                                color = cardSubTextColor
+                            )
+                        }
                     }
                 }
             }
@@ -586,32 +817,73 @@ fun CourseTimelineItem(
 @Composable
 private fun EmptyStateView(
     hasWallpaper: Boolean = false,
-    textColor: Color = Color.Unspecified
+    textColor: Color = Color.Unspecified,
+    onOpenWeeklySchedule: () -> Unit = {}
 ) {
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = CrystalAtelierPalette.current()
+
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        if (hasWallpaper) {
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = Color.Black.copy(alpha = 0.28f),
-                border = BorderStroke(0.9.dp, Color.White.copy(alpha = 0.34f))
-            ) {
+        when {
+            isElegant && !hasWallpaper -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 32.dp)
+                        .padding(bottom = 72.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    FacetedCrystalEmblem(size = 138.dp, animated = true)
+                    Text(
+                        text = "TRANQUIL DAY",
+                        fontFamily = FontFamily.Serif,
+                        fontSize = 15.sp,
+                        letterSpacing = 3.2.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = palette.ink
+                    )
+                    Text(
+                        text = stringResource(Res.string.text_no_courses_today),
+                        fontSize = 13.sp,
+                        letterSpacing = 0.8.sp,
+                        color = palette.inkMuted,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    CrystalPrismButton(
+                        title = "WEEKLY VIEW",
+                        subtitle = "查看本周完整课表",
+                        onClick = onOpenWeeklySchedule,
+                        modifier = Modifier.widthIn(min = 220.dp, max = 280.dp)
+                    )
+                }
+            }
+            hasWallpaper -> {
+                Surface(
+                    shape = RoundedCornerShape(20.dp),
+                    color = Color.Black.copy(alpha = 0.28f),
+                    border = BorderStroke(0.9.dp, Color.White.copy(alpha = 0.34f))
+                ) {
+                    Text(
+                        text = stringResource(Res.string.text_no_courses_today),
+                        style = TextStyle(
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Medium,
+                            shadow = WallpaperHeaderTextShadow
+                        ),
+                        color = Color.White,
+                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp)
+                    )
+                }
+            }
+            else -> {
                 Text(
                     text = stringResource(Res.string.text_no_courses_today),
-                    style = TextStyle(
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Medium,
-                        shadow = WallpaperHeaderTextShadow
-                    ),
-                    color = Color.White,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp)
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = if (textColor != Color.Unspecified) textColor else MaterialTheme.colorScheme.outline
                 )
             }
-        } else {
-            Text(
-                text = stringResource(Res.string.text_no_courses_today),
-                style = MaterialTheme.typography.bodyLarge,
-                color = if (textColor != Color.Unspecified) textColor else MaterialTheme.colorScheme.outline
-            )
         }
     }
 }

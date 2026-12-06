@@ -47,11 +47,15 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.vectorResource
@@ -91,11 +95,18 @@ fun CumtSurfaceCard(
     borderColor: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f),
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val shape = RoundedCornerShape(cornerRadius)
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val resolvedCorner = if (isElegant) minOf(cornerRadius, 12.dp) else cornerRadius
+    val resolvedBorderColor = if (isElegant) {
+        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.85f)
+    } else {
+        borderColor
+    }
+    val shape = RoundedCornerShape(resolvedCorner)
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val scale by animateFloatAsState(
-        targetValue = if (onClick != null && isPressed) 0.975f else 1f,
+        targetValue = if (onClick != null && isPressed) 0.982f else 1f,
         animationSpec = spring(dampingRatio = 0.72f, stiffness = Spring.StiffnessMediumLow),
         label = "cardScale"
     )
@@ -114,8 +125,8 @@ fun CumtSurfaceCard(
         modifier = modifier.then(clickModifier),
         shape = shape,
         color = containerColor,
-        tonalElevation = 1.dp,
-        border = BorderStroke(0.8.dp, borderColor)
+        tonalElevation = if (isElegant) 0.dp else 1.dp,
+        border = BorderStroke(if (isElegant) 0.75.dp else 0.8.dp, resolvedBorderColor)
     ) {
         Column(content = content)
     }
@@ -233,16 +244,24 @@ fun CumtSegmentedBar(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+        shape = RoundedCornerShape(if (isElegant) 8.dp else 16.dp),
+        color = if (isElegant) {
+            MaterialTheme.colorScheme.surfaceContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.65f)
+        },
+        border = BorderStroke(
+            if (isElegant) 0.75.dp else 1.dp,
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = if (isElegant) 0.85f else 0.35f)
+        )
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(4.dp),
+                .padding(if (isElegant) 3.dp else 4.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             options.forEachIndexed { index, label ->
@@ -250,11 +269,15 @@ fun CumtSegmentedBar(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(if (isElegant) 6.dp else 12.dp))
                         .clickable { onSelect(index) },
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (selected) MaterialTheme.colorScheme.surface else Color.Transparent,
-                    shadowElevation = if (selected) 1.5.dp else 0.dp
+                    shape = RoundedCornerShape(if (isElegant) 6.dp else 12.dp),
+                    color = if (selected) {
+                        if (isElegant) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface
+                    } else {
+                        Color.Transparent
+                    },
+                    shadowElevation = if (selected && !isElegant) 1.5.dp else 0.dp
                 ) {
                     Box(
                         modifier = Modifier.padding(vertical = 9.dp, horizontal = 6.dp),
@@ -264,8 +287,9 @@ fun CumtSegmentedBar(
                             text = label,
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                            letterSpacing = if (isElegant) 0.6.sp else 0.sp,
                             color = if (selected) {
-                                MaterialTheme.colorScheme.primary
+                                if (isElegant) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
                             } else {
                                 MaterialTheme.colorScheme.onSurfaceVariant
                             },
@@ -286,25 +310,44 @@ fun CumtSectionHeader(
     subtitle: String? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.weight(1f)) {
-            Box(
-                modifier = Modifier
-                    .width(4.dp)
-                    .height(18.dp)
-                    .clip(RoundedCornerShape(2.dp))
-                    .background(MaterialTheme.colorScheme.primary)
-            )
-            Spacer(Modifier.width(8.dp))
+            if (isElegant) {
+                Box(
+                    modifier = Modifier
+                        .size(6.dp)
+                        .graphicsLayer { rotationZ = 45f }
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+                Spacer(Modifier.width(7.dp))
+                Box(
+                    modifier = Modifier
+                        .width(14.dp)
+                        .height(0.8.dp)
+                        .background(MaterialTheme.colorScheme.outline)
+                )
+                Spacer(Modifier.width(9.dp))
+            } else {
+                Box(
+                    modifier = Modifier
+                        .width(4.dp)
+                        .height(18.dp)
+                        .clip(RoundedCornerShape(2.dp))
+                        .background(MaterialTheme.colorScheme.primary)
+                )
+                Spacer(Modifier.width(8.dp))
+            }
             Column {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = if (isElegant) FontWeight.SemiBold else FontWeight.Bold,
+                    letterSpacing = if (isElegant) 0.8.sp else 0.sp
                 )
                 if (!subtitle.isNullOrBlank()) {
                     Text(
@@ -391,12 +434,14 @@ fun CumtTopBar(
     navIcon: ImageVector? = null,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
+    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
     TopAppBar(
         title = {
             Column {
                 Text(
                     text = title,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = if (isElegant) FontWeight.SemiBold else FontWeight.Bold,
+                    letterSpacing = if (isElegant) 1.sp else 0.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -404,6 +449,7 @@ fun CumtTopBar(
                     Text(
                         text = subtitle,
                         style = MaterialTheme.typography.labelSmall,
+                        fontFamily = if (isElegant) FontFamily.Serif else FontFamily.Default,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis

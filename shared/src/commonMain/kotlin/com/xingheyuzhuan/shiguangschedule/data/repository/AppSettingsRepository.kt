@@ -8,6 +8,7 @@ import com.xingheyuzhuan.shiguangschedule.data.db.main.CourseTableConfigDao
 import com.xingheyuzhuan.shiguangschedule.data.db.main.CourseTableDao
 import com.xingheyuzhuan.shiguangschedule.data.model.AppSettingsModel
 import com.xingheyuzhuan.shiguangschedule.data.model.AppThemeMode
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.data.model.schedule_style.ScheduleGridStyleProto
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -170,6 +171,12 @@ class AppSettingsRepository(
         }
     }
 
+    suspend fun updateAppUiStyle(style: AppUiStyle) {
+        dataStore.edit { prefs ->
+            prefs[AppSettingsModel.KEY_APP_UI_STYLE] = style.value
+        }
+    }
+
     suspend fun updateAppUiFontScale(scale: Float) {
         dataStore.edit { prefs ->
             prefs[AppSettingsModel.KEY_APP_UI_FONT_SCALE] = scale.coerceIn(0.85f, 1.25f)
@@ -216,6 +223,7 @@ class AppSettingsRepository(
             prefs[AppSettingsModel.KEY_SHOW_NON_CURRENT_WEEK_COURSES] = newSettings.showNonCurrentWeekCourses
             prefs[AppSettingsModel.KEY_START_SCREEN] = newSettings.startScreen.value
             prefs[AppSettingsModel.KEY_THEME_MODE] = newSettings.themeMode.value
+            prefs[AppSettingsModel.KEY_APP_UI_STYLE] = newSettings.uiStyle.value
             prefs[AppSettingsModel.KEY_USE_DYNAMIC_COLOR] = newSettings.useDynamicColor
             prefs[AppSettingsModel.KEY_CUSTOM_LIGHT_PRIMARY] = newSettings.customPrimaryColor.light
             prefs[AppSettingsModel.KEY_CUSTOM_DARK_PRIMARY] = newSettings.customPrimaryColor.dark

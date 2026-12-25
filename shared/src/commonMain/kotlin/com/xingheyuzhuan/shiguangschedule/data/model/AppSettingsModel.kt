@@ -104,8 +104,8 @@ enum class AppThemeMode(val value: String, val labelRes: StringResource) {
 
 /**
  * 应用界面视觉风格枚举
- * - CLASSIC: 经典拾光（保留原有的 Material 3 卡片与壁纸风格）
- * - ELEGANT: 晶曜雅韵（冰瓷留白、深红晶棱、香槟金细线与星轨几何的高雅风格）
+ * - ELEGANT: 镜湖青瓷（全新默认界面：矿大镜湖青碧 + 琥珀金点缀、非对称 Bento、流光微交互与悬浮 Dock）
+ * - CLASSIC: 经典拾光（保留原有的 Material 3 卡片与壁纸风格，随时可切回）
  */
 enum class AppUiStyle(val value: String) {
     CLASSIC("CLASSIC"),
@@ -113,7 +113,12 @@ enum class AppUiStyle(val value: String) {
 
     companion object {
         fun fromString(value: String?): AppUiStyle {
-            return entries.find { it.value == value } ?: CLASSIC
+            if (value == null) return ELEGANT
+            return when (value.uppercase()) {
+                "CLASSIC" -> CLASSIC
+                "ELEGANT", "JINGHU" -> ELEGANT
+                else -> ELEGANT
+            }
         }
     }
 }
@@ -157,8 +162,8 @@ data class AppSettingsModel(
     /** 应用主题模式 */
     val themeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
 
-    /** 应用界面视觉风格（经典拾光 / 晶曜雅韵） */
-    val uiStyle: AppUiStyle = AppUiStyle.CLASSIC,
+    /** 应用界面视觉风格（默认：镜湖青瓷 / 可切换经典拾光） */
+    val uiStyle: AppUiStyle = AppUiStyle.ELEGANT,
 
     /** 是否开启动态取色 (Material You) */
     val useDynamicColor: Boolean = false,

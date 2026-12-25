@@ -1,6 +1,13 @@
 package com.xingheyuzhuan.shiguangschedule.ui.schedule.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.font.FontWeight
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -355,65 +362,114 @@ private fun CourseDetailItemContent(
     editA11yText: String,
     onEditClick: (String) -> Unit
 ) {
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp)
+            .padding(horizontal = 20.dp)
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(end = 48.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Icon(classIcon, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(24.dp))
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(model.name, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)
-            }
-
-            if (model.teacher.isNotBlank()) {
-                DetailItem(personIcon, model.teacher)
-            }
-
-            if (model.position.isNotBlank()) {
-                DetailItem(locationIcon, model.position)
-            }
-
-            if (model.weeksDisplayStr.isNotEmpty()) {
-                DetailItem(calendarIcon, model.weeksDisplayStr)
-            }
-
-            DetailItem(scheduleIcon) {
-                Column {
-                    Text(model.dayStr, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(model.timeStr, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = if (isJinghu) palette.cyanSoft else MaterialTheme.colorScheme.primaryContainer,
+                        modifier = Modifier.size(40.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                classIcon,
+                                null,
+                                tint = if (isJinghu) palette.cyan else MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(22.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Text(
+                        text = model.name,
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                FilledIconButton(
+                    onClick = { onEditClick(model.id) },
+                    modifier = Modifier.size(40.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(
+                        containerColor = if (isJinghu) palette.amberSoft else MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = if (isJinghu) palette.amber else MaterialTheme.colorScheme.onPrimaryContainer
+                    )
+                ) {
+                    Icon(editIcon, contentDescription = editA11yText, modifier = Modifier.size(20.dp))
                 }
             }
 
-            if (model.credit != null && model.credit > 0f) {
-                val creditText = if (model.credit % 1f == 0f) {
-                    "${model.credit.toInt()}"
-                } else {
-                    "${model.credit}"
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = if (isJinghu) palette.surfaceMuted else MaterialTheme.colorScheme.surfaceContainerLow,
+                border = if (isJinghu) BorderStroke(0.85.dp, palette.hairline) else null,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    if (model.teacher.isNotBlank()) {
+                        DetailItem(personIcon, model.teacher)
+                    }
+
+                    if (model.position.isNotBlank()) {
+                        DetailItem(locationIcon, model.position)
+                    }
+
+                    if (model.weeksDisplayStr.isNotEmpty()) {
+                        DetailItem(calendarIcon, model.weeksDisplayStr)
+                    }
+
+                    DetailItem(scheduleIcon) {
+                        Column {
+                            Text(
+                                model.dayStr,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                model.timeStr,
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+
+                    if (model.credit != null && model.credit > 0f) {
+                        val creditText = if (model.credit % 1f == 0f) {
+                            "${model.credit.toInt()} 学分"
+                        } else {
+                            "${model.credit} 学分"
+                        }
+                        DetailItem(creditIcon, creditText)
+                    }
+
+                    if (!model.remark.isNullOrBlank()) {
+                        DetailItem(noteIcon, model.remark)
+                    }
                 }
-                DetailItem(creditIcon, creditText)
             }
-
-            if (!model.remark.isNullOrBlank()) {
-                DetailItem(noteIcon, model.remark)
-            }
-        }
-
-        FilledIconButton(
-            onClick = { onEditClick(model.id) },
-            modifier = Modifier.align(Alignment.TopEnd).size(40.dp),
-            colors = IconButtonDefaults.filledIconButtonColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer,
-                contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-            )
-        ) {
-            Icon(editIcon, contentDescription = editA11yText, modifier = Modifier.size(20.dp))
         }
     }
 }

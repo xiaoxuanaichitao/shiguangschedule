@@ -107,6 +107,10 @@ import com.xingheyuzhuan.shiguangschedule.cumt.CumtLocalRepository
 import com.xingheyuzhuan.shiguangschedule.cumt.ShiguangMcpServerManager
 import com.xingheyuzhuan.shiguangschedule.tool.FileManagerCallbacks
 import com.xingheyuzhuan.shiguangschedule.tool.rememberFileManager
+import androidx.compose.ui.graphics.Brush
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -489,17 +493,28 @@ internal fun AiOrbAvatarSurface(
     hasUnread: Boolean = false
 ) {
     val isDark = LocalIsDarkTheme.current
-    val bgColor = if (isDark) Color(0xFF22252A) else Color(0xFFFFFFFF)
-    val borderColor = if (isDark) Color.White.copy(alpha = 0.16f) else Color(0x1C000000)
-    val inkTint = if (isDark) Color(0xFFF1F3F5) else Color(0xFF181A1E)
-    val accentRingColor = MaterialTheme.colorScheme.primary
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
+    val bgColor = when {
+        isJinghu -> palette.surface
+        isDark -> Color(0xFF22252A)
+        else -> Color(0xFFFFFFFF)
+    }
+    val borderColor = when {
+        isJinghu -> palette.cyan.copy(alpha = if (isDark) 0.45f else 0.34f)
+        isDark -> Color.White.copy(alpha = 0.16f)
+        else -> Color(0x1C000000)
+    }
+    val inkTint = if (isDark) Color(0xFFECF4F5) else Color(0xFF102226)
+    val accentRingColor = if (isJinghu) palette.cyanBright else MaterialTheme.colorScheme.primary
+    val secondaryRingColor = if (isJinghu) palette.amberBright else MaterialTheme.colorScheme.secondary
 
     val infiniteTransition = rememberInfiniteTransition(label = "orbSpin")
     val spinAngle by infiniteTransition.animateFloat(
         initialValue = 0f,
         targetValue = 360f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1600, easing = LinearEasing),
+            animation = tween(durationMillis = 1500, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "spin"
@@ -508,10 +523,10 @@ internal fun AiOrbAvatarSurface(
     Box(
         modifier = modifier
             .size(size)
-            .shadow(elevation = 6.dp, shape = CircleShape, clip = false)
+            .shadow(elevation = if (isJinghu) 8.dp else 6.dp, shape = CircleShape, clip = false)
             .clip(CircleShape)
             .background(bgColor)
-            .border(1.dp, borderColor, CircleShape),
+            .border(if (isJinghu) 1.2.dp else 1.dp, borderColor, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         val style = aiConfig.orbIconStyleEnum
@@ -544,11 +559,13 @@ internal fun AiOrbAvatarSurface(
             Canvas(modifier = Modifier.fillMaxSize()) {
                 rotate(spinAngle) {
                     drawArc(
-                        color = accentRingColor,
+                        brush = Brush.sweepGradient(
+                            colors = listOf(Color.Transparent, accentRingColor, secondaryRingColor, Color.Transparent)
+                        ),
                         startAngle = 0f,
-                        sweepAngle = 105f,
+                        sweepAngle = 200f,
                         useCenter = false,
-                        style = Stroke(width = 2.4.dp.toPx(), cap = StrokeCap.Round)
+                        style = Stroke(width = 2.6.dp.toPx(), cap = StrokeCap.Round)
                     )
                 }
             }
@@ -561,7 +578,7 @@ internal fun AiOrbAvatarSurface(
                     .padding(size * 0.10f)
                     .size((size * 0.20f).coerceIn(8.dp, 12.dp))
                     .clip(CircleShape)
-                    .background(Color(0xFF10B981))
+                    .background(if (isJinghu) palette.amberBright else Color(0xFF10B981))
             )
         }
     }

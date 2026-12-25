@@ -59,11 +59,13 @@ import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtSectionHeader
 import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtSegmentedBar
 import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtSurfaceCard
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WallpaperHeaderTextShadow
-import com.xingheyuzhuan.shiguangschedule.ui.theme.AtelierWelcomePortalDialog
-import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierBackdrop
-import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuDotAuroraBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuStyleShowcaseDialog
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuUiStyleChooserCard
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
-import com.xingheyuzhuan.shiguangschedule.ui.theme.UiStyleChooserCard
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -136,66 +138,51 @@ fun SettingsScreen(
     viewModel: SettingsViewModel = koinViewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
-    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
-    val palette = CrystalAtelierPalette.current()
-    var showAtelierPortal by remember { mutableStateOf(false) }
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
+    var showStyleShowcase by remember { mutableStateOf(false) }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
     val cardBgColor = when {
         hasSharedWallpaper -> MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.82f)
-        isElegant -> palette.surface.copy(alpha = 0.94f)
+        isJinghu -> palette.surface.copy(alpha = 0.94f)
         else -> MaterialTheme.colorScheme.surfaceContainerLow
     }
     val cardBorderColor = when {
         hasSharedWallpaper -> Color.White.copy(alpha = 0.34f)
-        isElegant -> palette.hairline
+        isJinghu -> palette.hairline
         else -> MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        if (isElegant && !hasSharedWallpaper) {
-            CrystalAtelierBackdrop()
+        if (isJinghu && !hasSharedWallpaper) {
+            JinghuDotAuroraBackdrop(auroraIntensity = 0.78f)
         }
 
     Scaffold(
         modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
-        containerColor = if (hasSharedWallpaper || isElegant) Color.Transparent else MaterialTheme.colorScheme.background,
+        containerColor = if (hasSharedWallpaper || isJinghu) Color.Transparent else MaterialTheme.colorScheme.background,
         topBar = {
             CenterAlignedTopAppBar(
                 title = {
-                    if (isElegant) {
+                    if (isJinghu) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Box(
                                 modifier = Modifier
-                                    .size(5.5.dp)
-                                    .graphicsLayer { rotationZ = 45f }
-                                    .background(if (hasSharedWallpaper) Color.White else palette.ruby)
-                            )
-                            Text(
-                                text = "SETTINGS",
-                                fontFamily = FontFamily.Serif,
-                                fontSize = 15.sp,
-                                letterSpacing = 3.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (hasSharedWallpaper) Color.White else palette.ink,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    shadow = if (hasSharedWallpaper) WallpaperHeaderTextShadow else null
-                                )
-                            )
-                            Text(
-                                text = "//",
-                                fontSize = 12.sp,
-                                color = if (hasSharedWallpaper) Color.White.copy(alpha = 0.7f) else palette.ruby.copy(alpha = 0.75f)
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(if (hasSharedWallpaper) Color.White else palette.cyanBright)
                             )
                             Text(
                                 text = stringResource(Res.string.title_schedule_settings),
-                                fontSize = 13.5.sp,
-                                letterSpacing = 1.sp,
-                                fontWeight = FontWeight.Medium,
-                                color = if (hasSharedWallpaper) Color.White.copy(alpha = 0.9f) else palette.inkMuted
+                                fontWeight = FontWeight.ExtraBold,
+                                color = if (hasSharedWallpaper) Color.White else palette.ink,
+                                style = MaterialTheme.typography.titleLarge.copy(
+                                    shadow = if (hasSharedWallpaper) WallpaperHeaderTextShadow else null
+                                )
                             )
                         }
                     } else {
@@ -211,10 +198,10 @@ fun SettingsScreen(
                 },
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = if (hasSharedWallpaper || isElegant) Color.Transparent else MaterialTheme.colorScheme.surface,
+                    containerColor = if (hasSharedWallpaper || isJinghu) Color.Transparent else MaterialTheme.colorScheme.surface,
                     scrolledContainerColor = when {
                         hasSharedWallpaper -> Color.Black.copy(alpha = 0.24f)
-                        isElegant -> palette.canvasTop.copy(alpha = 0.92f)
+                        isJinghu -> palette.canvasTop.copy(alpha = 0.92f)
                         else -> MaterialTheme.colorScheme.surface
                     }
                 )
@@ -266,10 +253,10 @@ fun SettingsScreen(
                 )
             ) {
                 item {
-                    UiStyleChooserCard(
+                    JinghuUiStyleChooserCard(
                         currentStyle = appSettings.uiStyle,
                         onStyleSelected = viewModel::onAppUiStyleChanged,
-                        onOpenPortalPreview = { showAtelierPortal = true },
+                        onOpenShowcase = { showStyleShowcase = true },
                         containerColor = cardBgColor,
                         borderColor = cardBorderColor
                     )
@@ -383,11 +370,11 @@ fun SettingsScreen(
                 )
             }
 
-            if (showAtelierPortal) {
-                AtelierWelcomePortalDialog(
+            if (showStyleShowcase) {
+                JinghuStyleShowcaseDialog(
                     currentStyle = appSettings.uiStyle,
                     onSelectStyle = viewModel::onAppUiStyleChanged,
-                    onDismiss = { showAtelierPortal = false }
+                    onDismiss = { showStyleShowcase = false }
                 )
             }
         }

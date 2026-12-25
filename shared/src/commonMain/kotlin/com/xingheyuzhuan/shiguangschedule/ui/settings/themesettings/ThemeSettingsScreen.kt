@@ -56,12 +56,15 @@ import com.xingheyuzhuan.shiguangschedule.data.model.AppThemeMode
 import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.components.AdvancedColorPicker
 import com.xingheyuzhuan.shiguangschedule.ui.components.ColorPickerConfig
+import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtSegmentedBar
 import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtSurfaceCard
 import com.xingheyuzhuan.shiguangschedule.ui.cumt.CumtTopBar
 import com.xingheyuzhuan.shiguangschedule.ui.settings.SettingsViewModel
-import com.xingheyuzhuan.shiguangschedule.ui.theme.AtelierWelcomePortalDialog
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuDotAuroraBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuStyleShowcaseDialog
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuUiStyleChooserCard
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
-import com.xingheyuzhuan.shiguangschedule.ui.theme.UiStyleChooserCard
 import com.xingheyuzhuan.shiguangschedule.ui.theme.supportsDynamicColor
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -86,129 +89,142 @@ fun ThemeSettingsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val settings = uiState.appSettings
-    var showAtelierPortal by remember { mutableStateOf(false) }
+    val isJinghu = settings.uiStyle == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
+    var showStyleShowcase by remember { mutableStateOf(false) }
 
-    Scaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        topBar = {
-            CumtTopBar(
-                title = stringResource(Res.string.theme_settings_title),
-                subtitle = "支持经典 / 晶曜雅韵双界面风格、深浅色与个性化主色",
-                onBack = onBack
-            )
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isJinghu) {
+            JinghuDotAuroraBackdrop(auroraIntensity = 0.72f)
         }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
-        ) {
-            // 界面视觉风格选择（经典拾光 / 晶曜雅韵）
-            UiStyleChooserCard(
-                currentStyle = settings.uiStyle,
-                onStyleSelected = viewModel::onAppUiStyleChanged,
-                onOpenPortalPreview = { showAtelierPortal = true }
-            )
 
-            // 主题模式选择
-            CumtSurfaceCard(modifier = Modifier.fillMaxWidth()) {
-                Column(
-                    modifier = Modifier.padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    SectionHeader(stringResource(Res.string.theme_mode_label))
-                    ThemeModeSelector(
-                        selectedMode = settings.themeMode,
-                        onModeSelected = { viewModel.onThemeModeChanged(it) }
-                    )
-                }
+        Scaffold(
+            containerColor = if (isJinghu) Color.Transparent else MaterialTheme.colorScheme.surface,
+            topBar = {
+                CumtTopBar(
+                    title = stringResource(Res.string.theme_settings_title),
+                    subtitle = "镜湖青瓷与经典拾光自由切换 · 深浅色与界面字号",
+                    onBack = onBack
+                )
             }
+        ) { padding ->
+            Column(
+                modifier = Modifier
+                    .padding(padding)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
+                // 界面视觉风格选择（镜湖青瓷 / 经典拾光）
+                JinghuUiStyleChooserCard(
+                    currentStyle = settings.uiStyle,
+                    onStyleSelected = viewModel::onAppUiStyleChanged,
+                    onOpenShowcase = { showStyleShowcase = true },
+                    containerColor = if (isJinghu) palette.surface.copy(alpha = 0.94f) else MaterialTheme.colorScheme.surfaceContainerLow,
+                    borderColor = if (isJinghu) palette.hairline else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+                )
 
-            // 软件全局界面字号调节（独立于课表网格字体）
-            AppFontScaleCard(
-                currentScale = settings.appUiFontScale,
-                onScaleChanged = viewModel::onAppUiFontScaleChanged
-            )
-
-            // 动态取色与自定义主色（仅经典拾光模式生效；晶曜雅韵采用专属冰瓷深红金典配色）
-            if (settings.uiStyle == AppUiStyle.ELEGANT) {
+                // 主题模式选择（弹簧滑块分段栏）
                 CumtSurfaceCard(modifier = Modifier.fillMaxWidth()) {
                     Column(
                         modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        SectionHeader("晶曜雅韵专属色板")
-                        Text(
-                            text = "当前已启用「晶曜雅韵」高雅风格：浅色采用冰瓷白 + 深红晶棱 + 香槟金，深色采用玄曜夜 + 绯红微光。如需自由选取动态/自定义种子色，可随时切回「经典拾光」。",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        SectionHeader(stringResource(Res.string.theme_mode_label))
+                        val modes = AppThemeMode.entries
+                        val labels = modes.map { stringResource(it.labelRes) }
+                        CumtSegmentedBar(
+                            options = labels,
+                            selectedIndex = modes.indexOf(settings.themeMode).coerceAtLeast(0),
+                            onSelect = { idx -> viewModel.onThemeModeChanged(modes[idx]) }
                         )
                     }
                 }
-            } else {
-                // 动态取色 (利用跨平台 supportsDynamicColor 统一处理)
-                if (supportsDynamicColor) {
-                    DynamicColorToggle(
-                        enabled = settings.useDynamicColor,
-                        onEnabledChange = { viewModel.onUseDynamicColorChanged(it) }
-                    )
-                }
 
-                // 自定义主色调选择
-                val showColorPicker = !supportsDynamicColor || !settings.useDynamicColor
+                // 软件全局界面字号调节（独立于课表网格字体）
+                AppFontScaleCard(
+                    currentScale = settings.appUiFontScale,
+                    onScaleChanged = viewModel::onAppUiFontScaleChanged
+                )
 
-                AnimatedVisibility(
-                    visible = showColorPicker,
-                    enter = expandVertically(),
-                    exit = shrinkVertically()
-                ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
-                        SectionHeader(stringResource(Res.string.custom_color_title))
-
-                        val isDark = LocalIsDarkTheme.current
-
-                        if (isDark) {
-                            ColorPickerItem(
-                                label = stringResource(Res.string.dark_primary_color),
-                                currentColor = Color(settings.customPrimaryColor.dark),
-                                onColorChanged = { viewModel.onCustomDarkPrimaryChanged(it) },
-                                onReset = { viewModel.onCustomDarkPrimaryChanged() }
-                            )
-                        } else {
-                            ColorPickerItem(
-                                label = stringResource(Res.string.light_primary_color),
-                                currentColor = Color(settings.customPrimaryColor.light),
-                                onColorChanged = { viewModel.onCustomLightPrimaryChanged(it) },
-                                onReset = { viewModel.onCustomLightPrimaryChanged() }
+                // 动态取色与自定义主色（仅经典拾光模式生效；镜湖青瓷采用专属矿大青碧琥珀金配色）
+                if (isJinghu) {
+                    CumtSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                        Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            SectionHeader("镜湖青瓷专属色板")
+                            Text(
+                                text = "当前已启用「镜湖青瓷」默认设计体系：日间采用晴白瓷面 + 矿大深青碧 + 暖琥珀金，夜间采用玄墨曜石 + 清辉青光。如需自由选取动态取色或自定义种子色，可随时切回「经典拾光」。",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-
-                        Text(
-                            text = stringResource(Res.string.theme_color_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(horizontal = 4.dp)
+                    }
+                } else {
+                    // 动态取色 (利用跨平台 supportsDynamicColor 统一处理)
+                    if (supportsDynamicColor) {
+                        DynamicColorToggle(
+                            enabled = settings.useDynamicColor,
+                            onEnabledChange = { viewModel.onUseDynamicColorChanged(it) }
                         )
                     }
+
+                    // 自定义主色调选择
+                    val showColorPicker = !supportsDynamicColor || !settings.useDynamicColor
+
+                    AnimatedVisibility(
+                        visible = showColorPicker,
+                        enter = expandVertically(),
+                        exit = shrinkVertically()
+                    ) {
+                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                            HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                            SectionHeader(stringResource(Res.string.custom_color_title))
+
+                            val isDark = LocalIsDarkTheme.current
+
+                            if (isDark) {
+                                ColorPickerItem(
+                                    label = stringResource(Res.string.dark_primary_color),
+                                    currentColor = Color(settings.customPrimaryColor.dark),
+                                    onColorChanged = { viewModel.onCustomDarkPrimaryChanged(it) },
+                                    onReset = { viewModel.onCustomDarkPrimaryChanged() }
+                                )
+                            } else {
+                                ColorPickerItem(
+                                    label = stringResource(Res.string.light_primary_color),
+                                    currentColor = Color(settings.customPrimaryColor.light),
+                                    onColorChanged = { viewModel.onCustomLightPrimaryChanged(it) },
+                                    onReset = { viewModel.onCustomLightPrimaryChanged() }
+                                )
+                            }
+
+                            Text(
+                                text = stringResource(Res.string.theme_color_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(horizontal = 4.dp)
+                            )
+                        }
+                    }
                 }
-            }
-            Spacer(
-                modifier = Modifier.height(
-                    WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp
+                Spacer(
+                    modifier = Modifier.height(
+                        WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 24.dp
+                    )
                 )
-            )
+            }
         }
     }
 
-    if (showAtelierPortal) {
-        AtelierWelcomePortalDialog(
+    if (showStyleShowcase) {
+        JinghuStyleShowcaseDialog(
             currentStyle = settings.uiStyle,
             onSelectStyle = viewModel::onAppUiStyleChanged,
-            onDismiss = { showAtelierPortal = false }
+            onDismiss = { showStyleShowcase = false }
         )
     }
 }

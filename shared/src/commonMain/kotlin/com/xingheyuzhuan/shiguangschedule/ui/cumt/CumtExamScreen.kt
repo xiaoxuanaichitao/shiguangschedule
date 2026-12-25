@@ -1,6 +1,18 @@
 package com.xingheyuzhuan.shiguangschedule.ui.cumt
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.ui.graphics.Brush
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AnimatedCountUpText
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ClickSparkBox
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuDotAuroraBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ShinyText
+import com.xingheyuzhuan.shiguangschedule.ui.theme.SpotlightTiltCard
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -257,119 +269,207 @@ fun CumtExamScreen(
         }
     }
 
-    Scaffold(
-        topBar = {
-            CumtTopBar(
-                title = "考试倒计时",
-                subtitle = "支持抓考表与一键插入课表提醒",
-                onBack = onBack,
-                actions = {
-                    if (exams.isNotEmpty()) {
-                        IconButton(onClick = { confirmClearAll = true }) {
-                            Icon(vectorResource(Res.drawable.delete_24px), contentDescription = "清空")
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isJinghu) {
+            JinghuDotAuroraBackdrop(auroraIntensity = 0.72f)
+        }
+
+        Scaffold(
+            containerColor = if (isJinghu) Color.Transparent else MaterialTheme.colorScheme.background,
+            topBar = {
+                CumtTopBar(
+                    title = "考试倒计时",
+                    subtitle = "支持抓考表与一键插入课表提醒",
+                    onBack = onBack,
+                    actions = {
+                        if (exams.isNotEmpty()) {
+                            IconButton(onClick = { confirmClearAll = true }) {
+                                Icon(vectorResource(Res.drawable.delete_24px), contentDescription = "清空")
+                            }
+                        }
+                        IconButton(
+                            onClick = { onNavigate(Destination.CumtJwxtExtract(CumtExtractMode.EXAM)) }
+                        ) {
+                            Icon(vectorResource(Res.drawable.download_24px), contentDescription = "教务导入")
                         }
                     }
-                    IconButton(
-                        onClick = { onNavigate(Destination.CumtJwxtExtract(CumtExtractMode.EXAM)) }
+                )
+            },
+            floatingActionButton = {
+                ClickSparkBox(enabled = isJinghu, sparkRadius = 22.dp, sparkSize = 7.dp) {
+                    FloatingActionButton(
+                        onClick = { showAddDialog = true },
+                        shape = RoundedCornerShape(18.dp),
+                        containerColor = if (isJinghu) palette.cyan else MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = if (isJinghu) Color.White else MaterialTheme.colorScheme.onPrimaryContainer
                     ) {
-                        Icon(vectorResource(Res.drawable.download_24px), contentDescription = "教务导入")
+                        Icon(vectorResource(Res.drawable.add_24px), contentDescription = "添加自定义倒计时")
                     }
                 }
-            )
-        },
-        floatingActionButton = {
-            FloatingActionButton(
-                onClick = { showAddDialog = true },
-                shape = RoundedCornerShape(18.dp)
-            ) {
-                Icon(vectorResource(Res.drawable.add_24px), contentDescription = "添加自定义倒计时")
             }
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            // 顶部考试概览与课表同步 Hero 卡片
-            CumtHeroGradientCard(
-                gradientColors = listOf(Color(0xFFD9534F), Color(0xFFE07A3A)),
+        ) { paddingValues ->
+            Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp)
+                    .fillMaxSize()
+                    .padding(paddingValues)
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (upcomingList.isEmpty()) "暂无待考科目" else "待考 ${upcomingList.size} 场考试",
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White
-                            )
-                            val nearest = upcomingList.firstOrNull()
-                            Text(
-                                text = if (nearest != null) {
+                // 顶部考试概览与课表同步 Hero 卡片
+                val examGradient = if (isJinghu) {
+                    listOf(Color(0xFF7A241C), Color(0xFFA84220), Color(0xFFB86C19))
+                } else {
+                    listOf(Color(0xFFD9534F), Color(0xFFE07A3A))
+                }
+                val examHeroBody: @Composable () -> Unit = {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                if (upcomingList.isEmpty()) {
+                                    Text(
+                                        text = "暂无待考科目",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White
+                                    )
+                                } else if (isJinghu) {
+                                    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(
+                                            text = "待考",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White.copy(alpha = 0.9f),
+                                            modifier = Modifier.padding(bottom = 2.dp)
+                                        )
+                                        AnimatedCountUpText(
+                                            targetValue = upcomingList.size.toDouble(),
+                                            decimals = 0,
+                                            style = MaterialTheme.typography.headlineMedium,
+                                            color = Color(0xFFFFE4A8)
+                                        )
+                                        Text(
+                                            text = "场考试",
+                                            style = MaterialTheme.typography.titleMedium,
+                                            fontWeight = FontWeight.Bold,
+                                            color = Color.White.copy(alpha = 0.9f),
+                                            modifier = Modifier.padding(bottom = 2.dp)
+                                        )
+                                    }
+                                } else {
+                                    Text(
+                                        text = "待考 ${upcomingList.size} 场考试",
+                                        style = MaterialTheme.typography.titleLarge,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White
+                                    )
+                                }
+                                val nearest = upcomingList.firstOrNull()
+                                val subLine = if (nearest != null) {
                                     val (e, d) = nearest
-                                    val dayTip = if (d == 0) "今天开考" else "距下一场 ${d} 天"
+                                    val dayTip = if (d == 0) "今天开考" else "距下一场 $d 天"
                                     "$dayTip · ${e.courseName}"
                                 } else {
                                     "可从正方教务抓取考表或手动新增重要考试"
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = Color.White.copy(alpha = 0.9f),
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                }
+                                if (isJinghu && nearest != null) {
+                                    ShinyText(
+                                        text = subLine,
+                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                                        baseColor = Color.White.copy(alpha = 0.92f),
+                                        shineColor = Color(0xFFFFE4A8)
+                                    )
+                                } else {
+                                    Text(
+                                        text = subLine,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = Color.White.copy(alpha = 0.9f),
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                            CumtStatusPill(
+                                text = "已入课表 $syncedCount",
+                                containerColor = Color.White.copy(alpha = 0.22f),
+                                contentColor = Color.White
                             )
                         }
-                        CumtStatusPill(
-                            text = "已入课表 $syncedCount",
-                            containerColor = Color.White.copy(alpha = 0.22f),
-                            contentColor = Color.White
-                        )
-                    }
 
-                    Spacer(Modifier.height(12.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Button(
-                            onClick = viewModel::syncAllUpcomingToSchedule,
-                            enabled = upcomingList.isNotEmpty(),
-                            shape = RoundedCornerShape(50),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = Color.White,
-                                contentColor = Color(0xFFC83E2B)
-                            ),
-                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                        Spacer(Modifier.height(14.dp))
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                vectorResource(Res.drawable.calendar_today_24px),
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text("一键同步到课表", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                        }
+                            ClickSparkBox(enabled = isJinghu, sparkRadius = 20.dp, sparkSize = 7.dp) {
+                                Button(
+                                    onClick = viewModel::syncAllUpcomingToSchedule,
+                                    enabled = upcomingList.isNotEmpty(),
+                                    shape = RoundedCornerShape(50),
+                                    colors = ButtonDefaults.buttonColors(
+                                        containerColor = Color.White,
+                                        contentColor = Color(0xFFA83220)
+                                    ),
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp)
+                                ) {
+                                    Icon(
+                                        vectorResource(Res.drawable.calendar_today_24px),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("一键同步到课表", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
+                                }
+                            }
 
-                        if (syncedCount > 0) {
-                            OutlinedButton(
-                                onClick = viewModel::removeAllFromSchedule,
-                                shape = RoundedCornerShape(50),
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                            ) {
-                                Text("撤回课表考试", style = MaterialTheme.typography.labelMedium)
+                            if (syncedCount > 0) {
+                                OutlinedButton(
+                                    onClick = viewModel::removeAllFromSchedule,
+                                    shape = RoundedCornerShape(50),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Text("撤回课表考试", style = MaterialTheme.typography.labelMedium)
+                                }
                             }
                         }
                     }
                 }
-            }
+
+                if (isJinghu) {
+                    SpotlightTiltCard(
+                        cornerRadius = 24.dp,
+                        containerColor = Color.Transparent,
+                        borderColor = palette.amber.copy(alpha = 0.42f),
+                        spotlightColor = palette.amberBright,
+                        tiltAmplitude = 4.5f,
+                        enableClickSpark = false,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Brush.linearGradient(examGradient))
+                        ) {
+                            examHeroBody()
+                        }
+                    }
+                } else {
+                    CumtHeroGradientCard(
+                        gradientColors = examGradient,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                    ) {
+                        examHeroBody()
+                    }
+                }
 
             // 分段筛选条 + 抓取快捷入口
             Row(
@@ -422,6 +522,7 @@ fun CumtExamScreen(
                     }
                 }
             }
+        }
         }
     }
 
@@ -637,6 +738,11 @@ private fun ExamCountdownCard(
             }
 
             if (!isFinished) {
+                val animProgress by animateFloatAsState(
+                    targetValue = progress,
+                    animationSpec = spring(dampingRatio = 0.8f, stiffness = 260f),
+                    label = "examProgress"
+                )
                 Spacer(Modifier.height(10.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -644,7 +750,7 @@ private fun ExamCountdownCard(
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     LinearProgressIndicator(
-                        progress = { progress },
+                        progress = { animProgress },
                         modifier = Modifier
                             .weight(1f)
                             .height(6.dp)

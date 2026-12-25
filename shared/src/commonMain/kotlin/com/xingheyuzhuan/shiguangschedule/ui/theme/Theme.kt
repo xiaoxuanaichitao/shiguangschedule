@@ -24,68 +24,72 @@ import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 val LocalIsDarkTheme = staticCompositionLocalOf { false }
 
 /**
- * 全局同步界面视觉风格（经典拾光 CLASSIC / 晶曜雅韵 ELEGANT）
+ * 全局同步界面视觉风格（镜湖青瓷 ELEGANT / 经典拾光 CLASSIC）
  */
-val LocalAppUiStyle = staticCompositionLocalOf { AppUiStyle.CLASSIC }
+val LocalAppUiStyle = staticCompositionLocalOf { AppUiStyle.ELEGANT }
 
-private val ElegantLightColorScheme = lightColorScheme(
-    primary = Color(0xFF9B1B30),
+private val JinghuLightColorScheme = lightColorScheme(
+    primary = Color(0xFF0A6C74),
     onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFF9E6EA),
-    onPrimaryContainer = Color(0xFF5D0C1B),
-    secondary = Color(0xFFA6864F),
+    primaryContainer = Color(0xFFD7F2F0),
+    onPrimaryContainer = Color(0xFF04393E),
+    secondary = Color(0xFFC4831D),
     onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFF5EFE3),
-    onSecondaryContainer = Color(0xFF4B3A1D),
-    tertiary = Color(0xFF5B6D92),
+    secondaryContainer = Color(0xFFFFF0D4),
+    onSecondaryContainer = Color(0xFF4A2E00),
+    tertiary = Color(0xFF1F6E5C),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFEAF0FA),
-    onTertiaryContainer = Color(0xFF23324D),
-    background = Color(0xFFFAF9F8),
-    onBackground = Color(0xFF1F1E24),
-    surface = Color(0xFFFAF9F8),
-    onSurface = Color(0xFF1F1E24),
-    surfaceVariant = Color(0xFFF1EFF4),
-    onSurfaceVariant = Color(0xFF666470),
+    tertiaryContainer = Color(0xFFD7F4EA),
+    onTertiaryContainer = Color(0xFF07382D),
+    background = Color(0xFFF6FAFA),
+    onBackground = Color(0xFF0F1E22),
+    surface = Color(0xFFF6FAFA),
+    onSurface = Color(0xFF0F1E22),
+    surfaceVariant = Color(0xFFE7F0F0),
+    onSurfaceVariant = Color(0xFF4C6268),
     surfaceContainerLowest = Color(0xFFFFFFFF),
     surfaceContainerLow = Color(0xFFFFFFFF),
-    surfaceContainer = Color(0xFFF6F4F7),
-    surfaceContainerHigh = Color(0xFFF0EDF3),
-    surfaceContainerHighest = Color(0xFFE8E4EC),
-    outline = Color(0xFFC9C5D0),
-    outlineVariant = Color(0xFFE0DCE6),
-    error = Color(0xFFB3261E),
-    onError = Color(0xFFFFFFFF)
+    surfaceContainer = Color(0xFFEDF4F4),
+    surfaceContainerHigh = Color(0xFFE4EEED),
+    surfaceContainerHighest = Color(0xFFDAE6E5),
+    outline = Color(0xFF9EB5B8),
+    outlineVariant = Color(0xFFD5E3E3),
+    error = Color(0xFFC43B2B),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFE5E0),
+    onErrorContainer = Color(0xFF5F140C)
 )
 
-private val ElegantDarkColorScheme = darkColorScheme(
-    primary = Color(0xFFE45C76),
-    onPrimary = Color(0xFF28050D),
-    primaryContainer = Color(0xFF421521),
-    onPrimaryContainer = Color(0xFFFFD8DF),
-    secondary = Color(0xFFD6B984),
-    onSecondary = Color(0xFF2B210E),
-    secondaryContainer = Color(0xFF342B1D),
-    onSecondaryContainer = Color(0xFFF5E6C8),
-    tertiary = Color(0xFF9FB4DF),
-    onTertiary = Color(0xFF15223B),
-    tertiaryContainer = Color(0xFF212B42),
-    onTertiaryContainer = Color(0xFFDCE6FA),
-    background = Color(0xFF0E0E13),
-    onBackground = Color(0xFFF2EFF5),
-    surface = Color(0xFF0E0E13),
-    onSurface = Color(0xFFF2EFF5),
-    surfaceVariant = Color(0xFF1D1C24),
-    onSurfaceVariant = Color(0xFFA09CAE),
-    surfaceContainerLowest = Color(0xFF0A0A0E),
-    surfaceContainerLow = Color(0xFF15151C),
-    surfaceContainer = Color(0xFF1A1A23),
-    surfaceContainerHigh = Color(0xFF22212C),
-    surfaceContainerHighest = Color(0xFF2A2936),
-    outline = Color(0xFF4B4857),
-    outlineVariant = Color(0xFF2E2C38),
-    error = Color(0xFFF28B82),
-    onError = Color(0xFF4A0C08)
+private val JinghuDarkColorScheme = darkColorScheme(
+    primary = Color(0xFF39C5BB),
+    onPrimary = Color(0xFF032826),
+    primaryContainer = Color(0xFF0D3E42),
+    onPrimaryContainer = Color(0xFFB5F5EE),
+    secondary = Color(0xFFF0B44C),
+    onSecondary = Color(0xFF2D1C00),
+    secondaryContainer = Color(0xFF3E2D10),
+    onSecondaryContainer = Color(0xFFFFE4B5),
+    tertiary = Color(0xFF5CD6A8),
+    onTertiary = Color(0xFF042D1E),
+    tertiaryContainer = Color(0xFF103E2F),
+    onTertiaryContainer = Color(0xFFC8F9E5),
+    background = Color(0xFF090F12),
+    onBackground = Color(0xFFECF4F5),
+    surface = Color(0xFF090F12),
+    onSurface = Color(0xFFECF4F5),
+    surfaceVariant = Color(0xFF172429),
+    onSurfaceVariant = Color(0xFF93ACB1),
+    surfaceContainerLowest = Color(0xFF060B0D),
+    surfaceContainerLow = Color(0xFF101A1E),
+    surfaceContainer = Color(0xFF152227),
+    surfaceContainerHigh = Color(0xFF1C2C32),
+    surfaceContainerHighest = Color(0xFF24373E),
+    outline = Color(0xFF425960),
+    outlineVariant = Color(0xFF223339),
+    error = Color(0xFFFF8A7A),
+    onError = Color(0xFF4A0D07),
+    errorContainer = Color(0xFF4A1B16),
+    onErrorContainer = Color(0xFFFFDAD4)
 )
 
 /**
@@ -130,12 +134,12 @@ fun ShiguangScheduleTheme(
     customLightPrimary: Color = DefaultThemeColor,
     customDarkPrimary: Color = DefaultThemeColor,
     themeMode: AppThemeMode = AppThemeMode.FOLLOW_SYSTEM,
-    uiStyle: AppUiStyle = AppUiStyle.CLASSIC,
+    uiStyle: AppUiStyle = AppUiStyle.ELEGANT,
     appUiFontScale: Float = 1.0f,
     content: @Composable () -> Unit
 ) {
     val colorScheme = if (uiStyle == AppUiStyle.ELEGANT) {
-        if (darkTheme) ElegantDarkColorScheme else ElegantLightColorScheme
+        if (darkTheme) JinghuDarkColorScheme else JinghuLightColorScheme
     } else {
         rememberColorScheme(
             darkTheme = darkTheme,

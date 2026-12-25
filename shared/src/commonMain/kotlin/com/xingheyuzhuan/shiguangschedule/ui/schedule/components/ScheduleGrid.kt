@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.data.model.schedule_style.ScheduleModeProto
-import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
 import com.xingheyuzhuan.shiguangschedule.ui.theme.withDefaultFontScale
@@ -68,11 +68,11 @@ fun ScheduleGrid(
         val density = LocalDensity.current
         val isWideTablet = maxWidth >= 600.dp
         val isDark = LocalIsDarkTheme.current
-        val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
-        val atelierPalette = CrystalAtelierPalette.current()
+        val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+        val jinghuPalette = JinghuPalette.current()
         val effectiveStyle = remember(style, isWideTablet) { style.resolvedForViewport(isWideTablet) }
-        val todayColumnTint = if (isElegant) {
-            atelierPalette.ruby.copy(alpha = if (isDark) 0.06f else 0.032f)
+        val todayColumnTint = if (isJinghu) {
+            jinghuPalette.cyan.copy(alpha = if (isDark) 0.08f else 0.045f)
         } else {
             MaterialTheme.colorScheme.primary.copy(alpha = if (isDark) 0.08f else 0.045f)
         }
@@ -104,7 +104,7 @@ fun ScheduleGrid(
         val totalGridHeight = effectiveStyle.sectionHeight * maxGridSections
         val gridLineColor = when {
             effectiveStyle.hasWallpaper -> androidx.compose.ui.graphics.Color.White.copy(alpha = 0.16f)
-            isElegant -> atelierPalette.hairline.copy(alpha = 0.72f)
+            isJinghu -> jinghuPalette.hairline.copy(alpha = 0.78f)
             else -> MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)
         }
         val strokeWidthPx = 1f

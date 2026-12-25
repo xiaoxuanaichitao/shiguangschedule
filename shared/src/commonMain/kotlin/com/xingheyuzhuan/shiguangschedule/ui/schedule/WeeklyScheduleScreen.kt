@@ -74,8 +74,9 @@ import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WallpaperHeader
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WeekSelectorBottomSheet
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.rememberScheduleGridState
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.model.MergedCourseBlock
-import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierBackdrop
-import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ClickSparkBox
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuDotAuroraBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -119,8 +120,8 @@ fun WeeklyScheduleScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
     val isDark = LocalIsDarkTheme.current
-    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
-    val palette = CrystalAtelierPalette.current()
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
     LaunchedEffect(isDark) {
         viewModel.updateDarkTheme(isDark)
     }
@@ -231,7 +232,7 @@ fun WeeklyScheduleScreen(
     val systemNavigationBarInset = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val dynamicBottomOffset = systemNavigationBarInset + (88.dp * (1f - navHideFraction))
 
-    val screenBgModifier = if (!hasWallpaper && !isElegant) {
+    val screenBgModifier = if (!hasWallpaper && !isJinghu) {
         if (isDark) {
             Modifier.background(MaterialTheme.colorScheme.background)
         } else {
@@ -246,8 +247,8 @@ fun WeeklyScheduleScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().then(screenBgModifier)) {
-        if (isElegant && !hasWallpaper) {
-            CrystalAtelierBackdrop(showCornerFiligree = false, accentIntensity = 0.72f)
+        if (isJinghu && !hasWallpaper) {
+            JinghuDotAuroraBackdrop(showDotGrid = false, auroraIntensity = 0.65f, animateAurora = false)
         }
         if (!hasSharedWallpaper && uiState.wallpaperVisuals.hasWallpaper) {
             ScheduleWallpaperBackdrop(visuals = uiState.wallpaperVisuals)
@@ -268,7 +269,14 @@ fun WeeklyScheduleScreen(
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .background(
+                                        when {
+                                            !isJinghu -> Color.Transparent
+                                            hasWallpaper -> Color.Black.copy(alpha = 0.22f)
+                                            else -> palette.surface.copy(alpha = 0.86f)
+                                        }
+                                    )
                                     .clickable {
                                         if (!uiState.isSemesterSet || uiState.semesterStartDate == null) {
                                             onNavigate(Destination.Settings)
@@ -276,29 +284,27 @@ fun WeeklyScheduleScreen(
                                             showWeekSelector = true
                                         }
                                     }
-                                    .padding(horizontal = 6.dp, vertical = 4.dp)
+                                    .padding(horizontal = if (isJinghu) 10.dp else 6.dp, vertical = 5.dp)
                             ) {
-                                if (isElegant) {
+                                if (isJinghu) {
                                     Box(
                                         modifier = Modifier
-                                            .size(6.dp)
-                                            .graphicsLayer { rotationZ = 45f }
-                                            .background(if (hasWallpaper) Color.White else palette.ruby)
+                                            .size(7.dp)
+                                            .clip(CircleShape)
+                                            .background(if (hasWallpaper) Color.White else palette.cyanBright)
                                     )
-                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Spacer(modifier = Modifier.width(7.dp))
                                 }
                                 Text(
                                     text = displayTitle,
-                                    fontSize = if (isElegant) 19.sp else 21.sp,
-                                    fontFamily = if (isElegant) FontFamily.Serif else FontFamily.Default,
-                                    fontWeight = if (isElegant) FontWeight.SemiBold else FontWeight.ExtraBold,
-                                    letterSpacing = if (isElegant) 1.2.sp else 0.sp,
+                                    fontSize = if (isJinghu) 18.sp else 21.sp,
+                                    fontWeight = FontWeight.ExtraBold,
                                     color = titleTextColor,
                                     maxLines = 1,
                                     softWrap = false,
                                     style = TextStyle(shadow = headerShadow)
                                 )
-                                Spacer(modifier = Modifier.width(1.dp))
+                                Spacer(modifier = Modifier.width(2.dp))
                                 Icon(
                                     imageVector = vectorResource(Res.drawable.arrow_drop_down_24px),
                                     contentDescription = null,
@@ -307,38 +313,38 @@ fun WeeklyScheduleScreen(
                                 )
                             }
                             if (pagerState.currentPage != INFINITE_PAGER_CENTER) {
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Surface(
-                                    onClick = {
-                                        coroutineScope.launch {
-                                            pagerState.animateScrollToPage(INFINITE_PAGER_CENTER)
-                                        }
-                                    },
-                                    shape = if (isElegant) RoundedCornerShape(6.dp) else CircleShape,
-                                    color = when {
-                                        hasWallpaper -> Color.White.copy(alpha = 0.22f)
-                                        isElegant -> palette.rubySoft
-                                        else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-                                    },
-                                    border = if (isElegant && !hasWallpaper) {
-                                        BorderStroke(0.75.dp, palette.ruby.copy(alpha = 0.45f))
-                                    } else {
-                                        null
-                                    }
-                                ) {
-                                    Text(
-                                        text = if (isElegant) "◆ 本周" else "本周",
-                                        fontSize = 11.5.sp,
-                                        fontWeight = FontWeight.SemiBold,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        color = when {
-                                            hasWallpaper -> Color.White
-                                            isElegant -> palette.ruby
-                                            else -> MaterialTheme.colorScheme.onPrimaryContainer
+                                Spacer(modifier = Modifier.width(6.dp))
+                                ClickSparkBox(enabled = isJinghu, sparkRadius = 18.dp, sparkSize = 6.dp) {
+                                    Surface(
+                                        onClick = {
+                                            coroutineScope.launch {
+                                                pagerState.animateScrollToPage(INFINITE_PAGER_CENTER)
+                                            }
                                         },
-                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
-                                    )
+                                        shape = CircleShape,
+                                        color = when {
+                                            hasWallpaper -> Color.White.copy(alpha = 0.22f)
+                                            isJinghu -> palette.amberSoft
+                                            else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+                                        },
+                                        border = if (isJinghu && !hasWallpaper) {
+                                            BorderStroke(0.85.dp, palette.amber.copy(alpha = 0.45f))
+                                        } else null
+                                    ) {
+                                        Text(
+                                            text = "回本周",
+                                            fontSize = 11.5.sp,
+                                            fontWeight = FontWeight.Bold,
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            color = when {
+                                                hasWallpaper -> Color.White
+                                                isJinghu -> palette.amber
+                                                else -> MaterialTheme.colorScheme.onPrimaryContainer
+                                            },
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                        )
+                                    }
                                 }
                             }
                         }

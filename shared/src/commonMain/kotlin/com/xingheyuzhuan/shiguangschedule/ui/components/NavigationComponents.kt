@@ -1,8 +1,10 @@
 package com.xingheyuzhuan.shiguangschedule.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -13,6 +15,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,9 +40,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBarDefaults
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailDefaults
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
@@ -53,21 +53,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xingheyuzhuan.shiguangschedule.Destination
 import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
-import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
-import com.xingheyuzhuan.shiguangschedule.ui.theme.FacetedCrystalEmblem
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ClickSparkBox
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuEmblemMark
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.vectorResource
@@ -93,7 +96,7 @@ private data class NavItemData(
 )
 
 /**
- * 自适应导航栏组件
+ * 自适应导航栏组件（镜湖青瓷模式采用 Aceternity Floating Dock + React Bits ClickSpark 悬浮 Dock；经典模式保留原胶囊导航）
  */
 @Composable
 fun AdaptiveNavigationScaffold(
@@ -157,8 +160,8 @@ fun AdaptiveNavigationScaffold(
     }
 
     val layoutType = NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(currentWindowAdaptiveInfo())
-    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
-    val palette = CrystalAtelierPalette.current()
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
 
     Box(modifier = modifier.fillMaxSize()) {
         when (layoutType) {
@@ -177,91 +180,123 @@ fun AdaptiveNavigationScaffold(
                                 .padding(start = 12.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(if (isElegant) 14.dp else 26.dp),
-                                color = when {
-                                    isTransparent -> Color.Transparent
-                                    isFrostedGlass -> Color(0xFF141820).copy(alpha = 0.52f)
-                                    isElegant -> palette.surface.copy(alpha = 0.96f)
-                                    else -> MaterialTheme.colorScheme.surfaceContainerLow
-                                },
-                                shadowElevation = if (isTransparent || isFrostedGlass || isElegant) 0.dp else 4.dp,
-                                border = when {
-                                    isTransparent -> null
-                                    isFrostedGlass -> BorderStroke(0.9.dp, Color.White.copy(alpha = 0.28f))
-                                    isElegant -> BorderStroke(0.85.dp, palette.hairline)
-                                    else -> BorderStroke(
-                                        1.dp,
-                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.36f)
-                                    )
-                                }
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 14.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    if (isElegant) {
-                                        FacetedCrystalEmblem(size = 38.dp, animated = false)
-                                        Box(
-                                            modifier = Modifier
-                                                .width(26.dp)
-                                                .height(0.8.dp)
-                                                .background(if (isFrostedGlass) Color.White.copy(alpha = 0.25f) else palette.hairline)
+                            ClickSparkBox(enabled = isJinghu, sparkRadius = 22.dp, sparkSize = 7.dp) {
+                                Surface(
+                                    shape = RoundedCornerShape(if (isJinghu) 24.dp else 26.dp),
+                                    color = when {
+                                        isTransparent -> Color.Transparent
+                                        isFrostedGlass -> Color(0xFF0E171B).copy(alpha = 0.56f)
+                                        isJinghu -> palette.dockBg
+                                        else -> MaterialTheme.colorScheme.surfaceContainerLow
+                                    },
+                                    shadowElevation = when {
+                                        isTransparent || isFrostedGlass -> 0.dp
+                                        isJinghu && !palette.isDark -> 8.dp
+                                        isJinghu -> 2.dp
+                                        else -> 4.dp
+                                    },
+                                    border = when {
+                                        isTransparent -> null
+                                        isFrostedGlass -> BorderStroke(0.9.dp, Color.White.copy(alpha = 0.28f))
+                                        isJinghu -> BorderStroke(1.dp, palette.dockBorder)
+                                        else -> BorderStroke(
+                                            1.dp,
+                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.36f)
                                         )
                                     }
-                                    navItems.forEach { item ->
-                                        key(item.destination) {
-                                            val isSelected = currentDestination::class == item.destination::class
-                                            val itemBg = when {
-                                                !isSelected -> Color.Transparent
-                                                isFrostedGlass -> Color.White.copy(alpha = 0.22f)
-                                                isElegant -> palette.rubySoft
-                                                else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
-                                            }
-                                            val itemTint = when {
-                                                isFrostedGlass && isSelected -> Color.White
-                                                isFrostedGlass -> Color.White.copy(alpha = 0.78f)
-                                                isElegant && isSelected -> palette.ruby
-                                                isElegant -> palette.inkMuted
-                                                isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
-                                                else -> MaterialTheme.colorScheme.onSurfaceVariant
-                                            }
-                                            Column(
+                                ) {
+                                    Column(
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 14.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        if (isJinghu) {
+                                            JinghuEmblemMark(size = 34.dp, animated = false)
+                                            Box(
                                                 modifier = Modifier
-                                                    .width(60.dp)
-                                                    .clip(RoundedCornerShape(if (isElegant) 9.dp else 16.dp))
-                                                    .background(itemBg)
-                                                    .clickable(
-                                                        interactionSource = remember { MutableInteractionSource() },
-                                                        indication = null
-                                                    ) { if (!isSelected) onTabSelected(item.destination) }
-                                                    .padding(vertical = 9.dp, horizontal = 4.dp),
-                                                horizontalAlignment = Alignment.CenterHorizontally,
-                                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                                            ) {
-                                                if (isElegant && isSelected) {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .size(5.dp)
-                                                            .graphicsLayer { rotationZ = 45f }
-                                                            .background(if (isFrostedGlass) Color.White else palette.ruby)
+                                                    .width(26.dp)
+                                                    .height(1.dp)
+                                                    .background(
+                                                        if (isFrostedGlass) Color.White.copy(alpha = 0.25f)
+                                                        else palette.hairline
                                                     )
+                                            )
+                                        }
+                                        navItems.forEach { item ->
+                                            key(item.destination) {
+                                                val isSelected = currentDestination::class == item.destination::class
+                                                val interactionSource = remember { MutableInteractionSource() }
+                                                val isPressed by interactionSource.collectIsPressedAsState()
+                                                val iconScale by animateFloatAsState(
+                                                    targetValue = when {
+                                                        isPressed -> 0.90f
+                                                        isSelected && isJinghu -> 1.12f
+                                                        else -> 1f
+                                                    },
+                                                    animationSpec = spring(dampingRatio = 0.62f, stiffness = 360f),
+                                                    label = "railScale"
+                                                )
+                                                val itemBg by animateColorAsState(
+                                                    targetValue = when {
+                                                        !isSelected -> Color.Transparent
+                                                        isFrostedGlass -> Color.White.copy(alpha = 0.22f)
+                                                        isJinghu -> palette.cyanSoft
+                                                        else -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.85f)
+                                                    },
+                                                    animationSpec = tween(220),
+                                                    label = "railBg"
+                                                )
+                                                val itemTint = when {
+                                                    isFrostedGlass && isSelected -> Color.White
+                                                    isFrostedGlass -> Color.White.copy(alpha = 0.78f)
+                                                    isJinghu && isSelected -> palette.cyan
+                                                    isJinghu -> palette.inkSecondary
+                                                    isSelected -> MaterialTheme.colorScheme.onPrimaryContainer
+                                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
                                                 }
-                                                Icon(
-                                                    imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
-                                                    contentDescription = item.label,
-                                                    tint = itemTint,
-                                                    modifier = Modifier.size(if (isElegant) 20.dp else 22.dp)
-                                                )
-                                                Text(
-                                                    text = item.label,
-                                                    color = itemTint,
-                                                    fontSize = 11.sp,
-                                                    letterSpacing = if (isElegant) 0.6.sp else 0.sp,
-                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
-                                                    maxLines = 1
-                                                )
+                                                Column(
+                                                    modifier = Modifier
+                                                        .width(62.dp)
+                                                        .clip(RoundedCornerShape(16.dp))
+                                                        .background(itemBg)
+                                                        .clickable(
+                                                            interactionSource = interactionSource,
+                                                            indication = null
+                                                        ) { if (!isSelected) onTabSelected(item.destination) }
+                                                        .padding(vertical = 10.dp, horizontal = 4.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                                                        contentDescription = item.label,
+                                                        tint = itemTint,
+                                                        modifier = Modifier
+                                                            .size(22.dp)
+                                                            .graphicsLayer {
+                                                                scaleX = iconScale
+                                                                scaleY = iconScale
+                                                            }
+                                                    )
+                                                    Text(
+                                                        text = item.label,
+                                                        color = itemTint,
+                                                        fontSize = 11.sp,
+                                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                                        maxLines = 1
+                                                    )
+                                                    if (isJinghu && isSelected) {
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .width(14.dp)
+                                                                .height(2.5.dp)
+                                                                .clip(CircleShape)
+                                                                .background(
+                                                                    if (isFrostedGlass) Color.White else palette.amberBright
+                                                                )
+                                                        )
+                                                    }
+                                                }
                                             }
                                         }
                                     }
@@ -304,43 +339,67 @@ fun AdaptiveNavigationScaffold(
                                 .padding(vertical = 12.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Surface(
-                                shape = if (isElegant) RoundedCornerShape(14.dp) else CircleShape,
-                                color = when {
-                                    isTransparent -> Color.Transparent
-                                    isFrostedGlass -> Color(0xFF141820).copy(alpha = 0.54f)
-                                    isElegant -> palette.surface.copy(alpha = 0.96f)
-                                    else -> NavigationBarDefaults.containerColor
-                                },
-                                shadowElevation = if (isTransparent || isFrostedGlass || isElegant) 0.dp else 6.dp,
-                                tonalElevation = if (isFrostedGlass || isElegant) 0.dp else 3.dp,
-                                border = when {
-                                    isTransparent -> null
-                                    isFrostedGlass -> BorderStroke(0.9.dp, Color.White.copy(alpha = 0.34f))
-                                    isElegant -> BorderStroke(0.85.dp, palette.hairlineStrong.copy(alpha = 0.72f))
-                                    else -> BorderStroke(
-                                        1.dp,
-                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
-                                    )
-                                }
-                            ) {
-                                if (isElegant) {
-                                    AtelierBottomNavRow(
-                                        navItems = navItems,
-                                        currentDestination = currentDestination,
-                                        onTabSelected = onTabSelected,
-                                        isFrostedGlass = isFrostedGlass,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
-                                    )
-                                } else {
-                                    FixedWidthNavBarContainer(
-                                        navItems = navItems,
-                                        currentDestination = currentDestination,
-                                        onTabSelected = onTabSelected,
-                                        isFrostedGlass = isFrostedGlass,
-                                        minSpacing = 4.dp,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
-                                    )
+                            ClickSparkBox(enabled = isJinghu, sparkRadius = 24.dp, sparkSize = 7.5.dp) {
+                                Surface(
+                                    shape = if (isJinghu) RoundedCornerShape(26.dp) else CircleShape,
+                                    color = when {
+                                        isTransparent -> Color.Transparent
+                                        isFrostedGlass -> Color(0xFF0E171B).copy(alpha = 0.56f)
+                                        isJinghu -> palette.dockBg
+                                        else -> NavigationBarDefaults.containerColor
+                                    },
+                                    shadowElevation = when {
+                                        isTransparent || isFrostedGlass -> 0.dp
+                                        isJinghu && !palette.isDark -> 10.dp
+                                        isJinghu -> 3.dp
+                                        else -> 6.dp
+                                    },
+                                    tonalElevation = if (isFrostedGlass || isJinghu) 0.dp else 3.dp,
+                                    border = when {
+                                        isTransparent -> null
+                                        isFrostedGlass -> BorderStroke(0.95.dp, Color.White.copy(alpha = 0.34f))
+                                        isJinghu -> BorderStroke(1.dp, palette.dockBorder)
+                                        else -> BorderStroke(
+                                            1.dp,
+                                            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                                        )
+                                    },
+                                    modifier = if (isJinghu && !isTransparent) {
+                                        Modifier.drawWithContent {
+                                            drawContent()
+                                            drawLine(
+                                                brush = Brush.horizontalGradient(
+                                                    listOf(
+                                                        Color.Transparent,
+                                                        Color.White.copy(alpha = if (palette.isDark || isFrostedGlass) 0.22f else 0.85f),
+                                                        Color.Transparent
+                                                    )
+                                                ),
+                                                start = Offset(size.width * 0.14f, 0.9.dp.toPx()),
+                                                end = Offset(size.width * 0.86f, 0.9.dp.toPx()),
+                                                strokeWidth = 1.dp.toPx()
+                                            )
+                                        }
+                                    } else Modifier
+                                ) {
+                                    if (isJinghu) {
+                                        JinghuFloatingDockRow(
+                                            navItems = navItems,
+                                            currentDestination = currentDestination,
+                                            onTabSelected = onTabSelected,
+                                            isFrostedGlass = isFrostedGlass,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                        )
+                                    } else {
+                                        FixedWidthNavBarContainer(
+                                            navItems = navItems,
+                                            currentDestination = currentDestination,
+                                            onTabSelected = onTabSelected,
+                                            isFrostedGlass = isFrostedGlass,
+                                            minSpacing = 4.dp,
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 6.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -355,15 +414,18 @@ fun AdaptiveNavigationScaffold(
     }
 }
 
+/**
+ * 镜湖青瓷悬浮 Dock（借鉴 Aceternity Floating Dock + React Bits Dock 弹簧缩放与平滑胶囊展开）。
+ */
 @Composable
-private fun AtelierBottomNavRow(
+private fun JinghuFloatingDockRow(
     navItems: List<NavItemData>,
     currentDestination: Destination,
     onTabSelected: (Destination) -> Unit,
     isFrostedGlass: Boolean,
     modifier: Modifier = Modifier
 ) {
-    val palette = CrystalAtelierPalette.current()
+    val palette = JinghuPalette.current()
     Row(
         modifier = modifier,
         verticalAlignment = Alignment.CenterVertically,
@@ -372,53 +434,87 @@ private fun AtelierBottomNavRow(
         navItems.forEach { item ->
             key(item.destination) {
                 val isSelected = currentDestination::class == item.destination::class
-                val bgColor = when {
-                    !isSelected -> Color.Transparent
-                    isFrostedGlass -> Color.White.copy(alpha = 0.20f)
-                    else -> palette.rubySoft
-                }
-                val tintColor = when {
-                    isFrostedGlass && isSelected -> Color.White
-                    isFrostedGlass -> Color.White.copy(alpha = 0.76f)
-                    isSelected -> palette.ruby
-                    else -> palette.inkMuted
-                }
+                val interactionSource = remember { MutableInteractionSource() }
+                val isPressed by interactionSource.collectIsPressedAsState()
+
+                val iconScale by animateFloatAsState(
+                    targetValue = when {
+                        isPressed -> 0.88f
+                        isSelected -> 1.12f
+                        else -> 0.98f
+                    },
+                    animationSpec = spring(dampingRatio = 0.58f, stiffness = 340f),
+                    label = "dockIconScale"
+                )
+                val iconLiftPx by animateFloatAsState(
+                    targetValue = if (isSelected) -1.5f else 0f,
+                    animationSpec = spring(dampingRatio = 0.65f, stiffness = 360f),
+                    label = "dockIconLift"
+                )
+                val bgColor by animateColorAsState(
+                    targetValue = when {
+                        !isSelected -> Color.Transparent
+                        isFrostedGlass -> Color.White.copy(alpha = 0.22f)
+                        else -> palette.cyanSoft
+                    },
+                    animationSpec = tween(220),
+                    label = "dockBg"
+                )
+                val tintColor by animateColorAsState(
+                    targetValue = when {
+                        isFrostedGlass && isSelected -> Color.White
+                        isFrostedGlass -> Color.White.copy(alpha = 0.78f)
+                        isSelected -> palette.cyan
+                        else -> palette.inkSecondary
+                    },
+                    animationSpec = tween(200),
+                    label = "dockTint"
+                )
+                val horizontalPad by animateDpAsState(
+                    targetValue = if (isSelected) 15.dp else 12.dp,
+                    animationSpec = spring(dampingRatio = 0.74f, stiffness = 380f),
+                    label = "dockPad"
+                )
+
                 Row(
                     modifier = Modifier
-                        .height(38.dp)
-                        .clip(RoundedCornerShape(9.dp))
+                        .height(42.dp)
+                        .clip(RoundedCornerShape(18.dp))
                         .background(bgColor)
                         .clickable(
-                            interactionSource = remember { MutableInteractionSource() },
+                            interactionSource = interactionSource,
                             indication = null
                         ) { if (!isSelected) onTabSelected(item.destination) }
-                        .padding(horizontal = if (isSelected) 13.dp else 11.dp),
+                        .padding(horizontal = horizontalPad),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    if (isSelected) {
-                        Box(
-                            modifier = Modifier
-                                .size(5.dp)
-                                .graphicsLayer { rotationZ = 45f }
-                                .background(if (isFrostedGlass) Color.White else palette.ruby)
-                        )
-                    }
                     Icon(
                         imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
                         contentDescription = item.label,
                         tint = tintColor,
-                        modifier = Modifier.size(19.dp)
+                        modifier = Modifier
+                            .size(21.dp)
+                            .graphicsLayer {
+                                scaleX = iconScale
+                                scaleY = iconScale
+                                translationY = iconLiftPx.dp.toPx()
+                            }
                     )
                     if (isSelected) {
                         Text(
                             text = item.label,
                             color = tintColor,
-                            fontSize = 12.5.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 0.8.sp,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             softWrap = false
+                        )
+                        Box(
+                            modifier = Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(if (isFrostedGlass) Color.White else palette.amberBright)
                         )
                     }
                 }
@@ -428,7 +524,7 @@ private fun AtelierBottomNavRow(
 }
 
 /**
- * 保持总宽度固定的导航栏容器布局
+ * 保持总宽度固定的导航栏容器布局（经典拾光模式保留）
  */
 @Composable
 private fun FixedWidthNavBarContainer(
@@ -442,7 +538,6 @@ private fun FixedWidthNavBarContainer(
     SubcomposeLayout(modifier = modifier) { constraints ->
         val minSpacingPx = minSpacing.roundToPx()
 
-        // 测量各 Tab 处于未选中和选中状态时的宽度
         val unselectedWidths = navItems.mapIndexed { index, item ->
             subcompose("measure_unselected_$index") {
                 TabContent(item = item, isSelected = false, textAlpha = 0f, isFrostedGlass = isFrostedGlass)
@@ -455,7 +550,6 @@ private fun FixedWidthNavBarContainer(
             }.first().measure(constraints).width
         }
 
-        // 计算容器最大所需宽度
         var maxCapsuleWidth = 0
         navItems.indices.forEach { selectedIndex ->
             val comboWidth = navItems.indices.sumOf { i ->
@@ -467,7 +561,6 @@ private fun FixedWidthNavBarContainer(
             }
         }
 
-        // 测量实际渲染的 Tab 节点
         val placeables = navItems.mapIndexed { index, item ->
             val isSelected = currentDestination::class == item.destination::class
             subcompose("real_$index") {
@@ -485,8 +578,6 @@ private fun FixedWidthNavBarContainer(
         }
 
         val maxHeight = placeables.maxOfOrNull { it.height } ?: 0
-
-        // 均匀分配合适的间距，保证两端对齐
         val sumTabWidths = placeables.sumOf { it.width }
         val remainingSpace = maxCapsuleWidth - sumTabWidths
         val gapCount = (placeables.size - 1).coerceAtLeast(1)
@@ -502,9 +593,6 @@ private fun FixedWidthNavBarContainer(
     }
 }
 
-/**
- * 动画 Tab 项容器
- */
 @Composable
 private fun AnimatedTabItem(
     item: NavItemData,
@@ -523,7 +611,6 @@ private fun AnimatedTabItem(
         label = "TabWidthAnimation"
     )
 
-    // 根据当前的宽度计算动画展开进度 (0f ~ 1f)
     val totalDelta = (expandedWidth - collapsedWidth).value
     val currentDelta = (animatedWidth - collapsedWidth).value
     val progress = if (totalDelta > 0f) {
@@ -559,9 +646,6 @@ private fun AnimatedTabItem(
     }
 }
 
-/**
- * Tab 内部图标和文本组件
- */
 @Composable
 private fun TabContent(
     item: NavItemData,

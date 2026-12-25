@@ -1,6 +1,15 @@
 package com.xingheyuzhuan.shiguangschedule.ui.cumt
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AnimatedCountUpText
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuDotAuroraBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ShinyText
+import com.xingheyuzhuan.shiguangschedule.ui.theme.SpotlightTiltCard
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -104,166 +113,233 @@ fun CumtSchoolBusScreen(
         times.firstOrNull { (parseBusMinutesOfDay(it) ?: -1) >= nowMinutes }
     }
 
-    Scaffold(
-        topBar = {
-            CumtTopBar(
-                title = "矿大校车时刻表",
-                subtitle = "${selectedCampus.displayName} · 当前时间 ${now.hour.toString().padStart(2, '0')}:${now.minute.toString().padStart(2, '0')}",
-                onBack = onBack,
-                actions = {
-                    IconButton(onClick = { showRoutesDialog = true }) {
-                        Icon(vectorResource(Res.drawable.info_24px), contentDescription = "停靠站点")
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            // 校区切换分段栏
-            CumtSegmentedBar(
-                options = BusCampus.entries.map { it.displayName },
-                selectedIndex = campusIndex,
-                onSelect = { campusIndex = it },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            )
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
 
-            LazyColumn(
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // 日期类型与线路筛选
-                item {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        CumtSegmentedBar(
-                            options = BusDayType.entries.map { it.displayName },
-                            selectedIndex = BusDayType.entries.indexOf(selectedDayType).coerceAtLeast(0),
-                            onSelect = { selectedDayType = BusDayType.entries[it] },
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        if (selectedDayType == BusDayType.WORKDAY) {
-                            CumtSegmentedBar(
-                                options = BusLine.entries.map { it.displayName },
-                                selectedIndex = BusLine.entries.indexOf(selectedLine).coerceAtLeast(0),
-                                onSelect = { selectedLine = BusLine.entries[it] },
-                                modifier = Modifier.fillMaxWidth()
-                            )
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isJinghu) {
+            JinghuDotAuroraBackdrop(auroraIntensity = 0.72f)
+        }
+
+        Scaffold(
+            containerColor = if (isJinghu) Color.Transparent else MaterialTheme.colorScheme.background,
+            topBar = {
+                CumtTopBar(
+                    title = "矿大校车时刻表",
+                    subtitle = "${selectedCampus.displayName} · 当前时间 ${now.hour.toString().padStart(2, '0')}:${now.minute.toString().padStart(2, '0')}",
+                    onBack = onBack,
+                    actions = {
+                        IconButton(onClick = { showRoutesDialog = true }) {
+                            Icon(vectorResource(Res.drawable.info_24px), contentDescription = "停靠站点")
                         }
                     }
-                }
+                )
+            }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                // 校区切换分段栏
+                CumtSegmentedBar(
+                    options = BusCampus.entries.map { it.displayName },
+                    selectedIndex = campusIndex,
+                    onSelect = { campusIndex = it },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                )
 
-                // 下一班次聚焦卡片
-                item {
-                    CumtHeroGradientCard(
-                        gradientColors = listOf(Color(0xFF1E64D4), Color(0xFF2D4CCA)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(18.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Icon(
-                                        vectorResource(Res.drawable.directions_bus_24px),
-                                        contentDescription = null,
-                                        tint = Color.White,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(
-                                        text = "1 小时内即将发车",
-                                        style = MaterialTheme.typography.titleSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color.White
-                                    )
-                                }
-                                Surface(
-                                    color = Color.White.copy(alpha = 0.2f),
-                                    shape = RoundedCornerShape(50),
-                                    onClick = {
-                                        onNavigate(Destination.WebView(CumtConstants.SCHOOL_BUS_ANNOUNCEMENT_URL, null))
-                                    }
-                                ) {
-                                    Text(
-                                        text = "官网公告 ›",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color.White,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                    )
-                                }
-                            }
-
-                            Spacer(Modifier.height(14.dp))
-
-                            if (upcomingTimes.isNotEmpty()) {
-                                val (firstTime, firstMins) = upcomingTimes.first()
-                                Row(
-                                    verticalAlignment = Alignment.Bottom,
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    Text(
-                                        text = firstTime,
-                                        style = MaterialTheme.typography.displaySmall,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        color = Color.White
-                                    )
-                                    Surface(
-                                        color = Color.White.copy(alpha = 0.22f),
-                                        shape = RoundedCornerShape(50),
-                                        modifier = Modifier.padding(bottom = 6.dp)
-                                    ) {
-                                        Text(
-                                            text = if (firstMins == 0) "即将发车" else "${firstMins} 分钟后发车",
-                                            style = MaterialTheme.typography.labelMedium,
-                                            fontWeight = FontWeight.Bold,
-                                            color = Color.White,
-                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                                        )
-                                    }
-                                }
-                                if (upcomingTimes.size > 1) {
-                                    Spacer(Modifier.height(12.dp))
-                                    FlowRow(
-                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                                    ) {
-                                        upcomingTimes.drop(1).forEach { (time, mins) ->
-                                            Surface(
-                                                color = Color.White.copy(alpha = 0.16f),
-                                                shape = RoundedCornerShape(10.dp)
-                                            ) {
-                                                Text(
-                                                    text = if (mins == 0) "$time (即将)" else "$time (${mins}m)",
-                                                    style = MaterialTheme.typography.labelMedium,
-                                                    color = Color.White,
-                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-                            } else {
-                                Text(
-                                    text = if (nextDeparture != null) {
-                                        "未来 60 分钟内暂无班次，下一班发车时间为 $nextDeparture"
-                                    } else {
-                                        "今日该线路发车班次已全部结束"
-                                    },
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = Color.White.copy(alpha = 0.88f)
+                LazyColumn(
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    // 日期类型与线路筛选
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            CumtSegmentedBar(
+                                options = BusDayType.entries.map { it.displayName },
+                                selectedIndex = BusDayType.entries.indexOf(selectedDayType).coerceAtLeast(0),
+                                onSelect = { selectedDayType = BusDayType.entries[it] },
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                            if (selectedDayType == BusDayType.WORKDAY) {
+                                CumtSegmentedBar(
+                                    options = BusLine.entries.map { it.displayName },
+                                    selectedIndex = BusLine.entries.indexOf(selectedLine).coerceAtLeast(0),
+                                    onSelect = { selectedLine = BusLine.entries[it] },
+                                    modifier = Modifier.fillMaxWidth()
                                 )
                             }
                         }
                     }
-                }
+
+                    // 下一班次聚焦卡片（3D 聚光卡 + ShinyText + CountUp 分钟倒计时）
+                    item {
+                        val busGradient = if (isJinghu) {
+                            listOf(Color(0xFF074154), Color(0xFF0A6C74), Color(0xFF14776B))
+                        } else {
+                            listOf(Color(0xFF1E64D4), Color(0xFF2D4CCA))
+                        }
+                        val busHeroContent: @Composable () -> Unit = {
+                            Column(modifier = Modifier.padding(18.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Icon(
+                                            vectorResource(Res.drawable.directions_bus_24px),
+                                            contentDescription = null,
+                                            tint = Color.White,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                        Spacer(Modifier.width(6.dp))
+                                        if (isJinghu) {
+                                            ShinyText(
+                                                text = "1 小时内即将发车",
+                                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                                baseColor = Color.White,
+                                                shineColor = Color(0xFFFFD88A)
+                                            )
+                                        } else {
+                                            Text(
+                                                text = "1 小时内即将发车",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                fontWeight = FontWeight.Bold,
+                                                color = Color.White
+                                            )
+                                        }
+                                    }
+                                    Surface(
+                                        color = Color.White.copy(alpha = 0.2f),
+                                        shape = RoundedCornerShape(50),
+                                        onClick = {
+                                            onNavigate(Destination.WebView(CumtConstants.SCHOOL_BUS_ANNOUNCEMENT_URL, null))
+                                        }
+                                    ) {
+                                        Text(
+                                            text = "官网公告 ›",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = Color.White,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                        )
+                                    }
+                                }
+
+                                Spacer(Modifier.height(14.dp))
+
+                                if (upcomingTimes.isNotEmpty()) {
+                                    val (firstTime, firstMins) = upcomingTimes.first()
+                                    Row(
+                                        verticalAlignment = Alignment.Bottom,
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        Text(
+                                            text = firstTime,
+                                            style = MaterialTheme.typography.displaySmall,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            color = Color.White
+                                        )
+                                        Surface(
+                                            color = Color(0xFFF0B44C).copy(alpha = if (isJinghu) 0.30f else 0.22f),
+                                            shape = RoundedCornerShape(50),
+                                            modifier = Modifier.padding(bottom = 6.dp)
+                                        ) {
+                                            if (firstMins == 0) {
+                                                Text(
+                                                    text = "即将发车",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color.White,
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                                )
+                                            } else if (isJinghu) {
+                                                AnimatedCountUpText(
+                                                    targetValue = firstMins.toDouble(),
+                                                    decimals = 0,
+                                                    suffix = " 分钟后发车",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    color = Color.White,
+                                                    fontWeight = FontWeight.Bold,
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                                )
+                                            } else {
+                                                Text(
+                                                    text = "${firstMins} 分钟后发车",
+                                                    style = MaterialTheme.typography.labelMedium,
+                                                    fontWeight = FontWeight.Bold,
+                                                    color = Color.White,
+                                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                                                )
+                                            }
+                                        }
+                                    }
+                                    if (upcomingTimes.size > 1) {
+                                        Spacer(Modifier.height(12.dp))
+                                        FlowRow(
+                                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                                        ) {
+                                            upcomingTimes.drop(1).forEach { (time, mins) ->
+                                                Surface(
+                                                    color = Color.White.copy(alpha = 0.16f),
+                                                    shape = RoundedCornerShape(10.dp)
+                                                ) {
+                                                    Text(
+                                                        text = if (mins == 0) "$time (即将)" else "$time (${mins}分钟)",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = Color.White,
+                                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    Text(
+                                        text = if (nextDeparture != null) {
+                                            "未来 60 分钟内暂无班次，下一班发车时间为 $nextDeparture"
+                                        } else {
+                                            "今日该线路发车班次已全部结束"
+                                        },
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = Color.White.copy(alpha = 0.88f)
+                                    )
+                                }
+                            }
+                        }
+
+                        if (isJinghu) {
+                            SpotlightTiltCard(
+                                cornerRadius = 24.dp,
+                                containerColor = Color.Transparent,
+                                borderColor = palette.cyan.copy(alpha = 0.36f),
+                                spotlightColor = palette.amberBright,
+                                tiltAmplitude = 4.5f,
+                                enableClickSpark = false,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Brush.linearGradient(busGradient))
+                                ) {
+                                    busHeroContent()
+                                }
+                            }
+                        } else {
+                            CumtHeroGradientCard(
+                                gradientColors = busGradient,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                busHeroContent()
+                            }
+                        }
+                    }
 
                 // 全部时刻表网格
                 item {
@@ -352,6 +428,7 @@ fun CumtSchoolBusScreen(
                     }
                 }
             }
+        }
         }
     }
 

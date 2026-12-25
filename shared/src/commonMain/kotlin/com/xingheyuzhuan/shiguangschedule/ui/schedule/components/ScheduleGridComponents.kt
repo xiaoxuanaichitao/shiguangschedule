@@ -49,7 +49,7 @@ import com.xingheyuzhuan.shiguangschedule.data.db.main.CourseWithWeeks
 import com.xingheyuzhuan.shiguangschedule.data.db.main.TimeSlot
 import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.model.MergedCourseBlock
-import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
 import kotlinx.datetime.TimeZone
@@ -174,8 +174,8 @@ fun DayHeader(
     strokeWidthPx: Float
 ) {
     val isDark = LocalIsDarkTheme.current
-    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
-    val atelierPalette = CrystalAtelierPalette.current()
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val jinghuPalette = JinghuPalette.current()
     val textShadow = if (style.hasWallpaper && style.pageTextColor == null) WallpaperHeaderTextShadow else null
     val monthLabel = remember(dates, currentYear) {
         val monthNum = dates.firstOrNull()
@@ -246,27 +246,27 @@ fun DayHeader(
                     val pillBg = when {
                         !isToday -> Color.Transparent
                         style.hasWallpaper -> Color.White.copy(alpha = 0.22f)
-                        isElegant -> atelierPalette.rubySoft
+                        isJinghu -> jinghuPalette.cyanSoft
                         isDark -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.58f)
                         else -> Color(0xFFCFF2EA)
                     }
                     val pillBorder = when {
                         !isToday -> Color.Transparent
                         style.hasWallpaper -> Color.White.copy(alpha = 0.52f)
-                        isElegant -> atelierPalette.ruby.copy(alpha = 0.65f)
+                        isJinghu -> jinghuPalette.cyan.copy(alpha = 0.55f)
                         isDark -> MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
                         else -> Color(0xFF38B29A)
                     }
                     val dayTextColor = when {
                         !isToday -> textColor
                         style.hasWallpaper -> Color.White
-                        isElegant -> atelierPalette.ruby
+                        isJinghu -> jinghuPalette.cyan
                         isDark -> MaterialTheme.colorScheme.onPrimaryContainer
                         else -> Color(0xFF0B6E65)
                     }
                     val dateTextColor = if (isToday) dayTextColor.copy(alpha = 0.90f) else subTextColor
-                    val todayCorner = if (isElegant) 7.dp else 10.dp
-                    val wideTodayCorner = if (isElegant) 7.dp else 12.dp
+                    val todayCorner = if (isJinghu) 10.dp else 10.dp
+                    val wideTodayCorner = if (isJinghu) 12.dp else 12.dp
 
                     Box(
                         modifier = Modifier
@@ -283,7 +283,7 @@ fun DayHeader(
                                     .background(pillBg)
                                     .then(
                                         if (isToday) {
-                                            Modifier.border(if (isElegant) 0.85.dp else 1.dp, pillBorder, RoundedCornerShape(wideTodayCorner))
+                                            Modifier.border(if (isJinghu) 0.9.dp else 1.dp, pillBorder, RoundedCornerShape(wideTodayCorner))
                                         } else {
                                             Modifier
                                         }
@@ -319,7 +319,7 @@ fun DayHeader(
                                     .background(pillBg)
                                     .then(
                                         if (isToday) {
-                                            Modifier.border(if (isElegant) 0.85.dp else 1.dp, pillBorder, RoundedCornerShape(todayCorner))
+                                            Modifier.border(if (isJinghu) 0.9.dp else 1.dp, pillBorder, RoundedCornerShape(todayCorner))
                                         } else {
                                             Modifier
                                         }

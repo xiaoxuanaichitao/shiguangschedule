@@ -1,6 +1,17 @@
 package com.xingheyuzhuan.shiguangschedule.ui.cumt
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.runtime.getValue
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ClickSparkBox
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuDotAuroraBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuEmblemMark
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.MovingBorderButton
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ShinyText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -96,15 +107,15 @@ fun CumtOnboardingDialog(
         ),
         OnboardingSlide(
             stepLabel = "第 3 步 · 双界面风格与个性化",
-            title = "经典拾光 & 晶曜雅韵自由切换",
-            description = "内置「经典拾光」与全新「晶曜雅韵」双界面风格，并支持自定义浅/深色壁纸与四页独立同步。",
+            title = "镜湖青瓷 & 经典拾光自由切换",
+            description = "默认采用全新「镜湖青瓷」动效界面（悬浮 Dock · 非对称看板 · 触控流光），同时保留「经典拾光」与壁纸四页同步。",
             tips = listOf(
-                "入口：「我的 / 设置」顶部卡片，随时一键切换经典与高雅界面",
+                "入口：「我的 / 设置」顶部风格卡片，随时一键切换并预览动效",
                 "可微调格子高度、表头高度、圆角、卡片透明度与背景模糊",
                 "全局软件字号与课表网格字号互不干扰"
             ),
             icon = Res.drawable.palette_24px,
-            accent = CumtAccent.VIOLET,
+            accent = CumtAccent.AMBER,
             actionLabel = "去切换风格与主题",
             targetDestination = Destination.ThemeSettings
         ),
@@ -126,6 +137,8 @@ fun CumtOnboardingDialog(
 
     val pagerState = rememberPagerState(pageCount = { slides.size })
     val scope = rememberCoroutineScope()
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -137,38 +150,62 @@ fun CumtOnboardingDialog(
                 .padding(horizontal = 20.dp)
                 .widthIn(max = 460.dp),
             shape = RoundedCornerShape(26.dp),
-            color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+            color = if (isJinghu) palette.canvasTop else MaterialTheme.colorScheme.surface,
+            tonalElevation = if (isJinghu) 0.dp else 6.dp,
+            shadowElevation = if (isJinghu) 12.dp else 6.dp,
+            border = BorderStroke(1.dp, if (isJinghu) palette.hairlineStrong else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
         ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 20.dp, vertical = 18.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                // 顶部标题与跳过按钮
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = "欢迎使用矿大时光课表",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.ExtraBold
+            Box(modifier = Modifier.fillMaxWidth()) {
+                if (isJinghu) {
+                    JinghuDotAuroraBackdrop(
+                        modifier = Modifier.matchParentSize(),
+                        auroraIntensity = 0.8f
                     )
-                    TextButton(
-                        onClick = onDismiss,
-                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
-                    ) {
-                        Text(
-                            text = "跳过",
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
+
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 18.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    // 顶部标题与跳过按钮
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            if (isJinghu) {
+                                JinghuEmblemMark(size = 26.dp, animated = true)
+                                ShinyText(
+                                    text = "欢迎使用矿大时光课表",
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold),
+                                    baseColor = palette.ink,
+                                    shineColor = palette.cyanBright
+                                )
+                            } else {
+                                Text(
+                                    text = "欢迎使用矿大时光课表",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                            }
+                        }
+                        TextButton(
+                            onClick = onDismiss,
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "跳过",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
 
                 // 滑动教程页
                 HorizontalPager(
@@ -265,10 +302,15 @@ fun CumtOnboardingDialog(
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         repeat(slides.size) { idx ->
                             val selected = pagerState.currentPage == idx
+                            val dotW by animateDpAsState(
+                                targetValue = if (selected) 22.dp else 7.dp,
+                                animationSpec = spring(dampingRatio = 0.72f, stiffness = 360f),
+                                label = "stepDot"
+                            )
                             Box(
                                 modifier = Modifier
                                     .height(7.dp)
-                                    .width(if (selected) 20.dp else 7.dp)
+                                    .width(dotW)
                                     .clip(CircleShape)
                                     .background(
                                         if (selected) MaterialTheme.colorScheme.primary
@@ -278,7 +320,7 @@ fun CumtOnboardingDialog(
                         }
                     }
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         if (pagerState.currentPage > 0) {
                             TextButton(
                                 onClick = {
@@ -291,22 +333,35 @@ fun CumtOnboardingDialog(
                             }
                         }
                         val isLast = pagerState.currentPage == slides.lastIndex
-                        Button(
-                            onClick = {
-                                if (isLast) {
-                                    onDismiss()
-                                } else {
-                                    scope.launch {
-                                        pagerState.animateScrollToPage(pagerState.currentPage + 1)
-                                    }
+                        if (isLast && isJinghu) {
+                            MovingBorderButton(
+                                text = "开始使用",
+                                onClick = onDismiss,
+                                height = 40.dp,
+                                cornerRadius = 20.dp,
+                                modifier = Modifier.width(116.dp)
+                            )
+                        } else {
+                            ClickSparkBox(enabled = isJinghu, sparkRadius = 18.dp, sparkSize = 6.dp) {
+                                Button(
+                                    onClick = {
+                                        if (isLast) {
+                                            onDismiss()
+                                        } else {
+                                            scope.launch {
+                                                pagerState.animateScrollToPage(pagerState.currentPage + 1)
+                                            }
+                                        }
+                                    },
+                                    shape = CircleShape
+                                ) {
+                                    Text(if (isLast) "开始使用" else "下一步", fontWeight = FontWeight.SemiBold)
                                 }
-                            },
-                            shape = CircleShape
-                        ) {
-                            Text(if (isLast) "开始使用" else "下一步", fontWeight = FontWeight.SemiBold)
+                            }
                         }
                     }
                 }
+            }
             }
         }
     }

@@ -56,7 +56,17 @@ import com.xingheyuzhuan.shiguangschedule.cumt.CumtParsers
 import com.xingheyuzhuan.shiguangschedule.cumt.CumtScoreItem
 import com.xingheyuzhuan.shiguangschedule.cumt.CumtScoreMappingEntry
 import com.xingheyuzhuan.shiguangschedule.cumt.ScoreSortOption
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.components.ToastManager
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AnimatedCountUpText
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ClickSparkBox
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuDotAuroraBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ShinyText
+import com.xingheyuzhuan.shiguangschedule.ui.theme.SpotlightTiltCard
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -210,127 +220,199 @@ fun CumtScoreScreen(
         else -> 2
     }
 
-    Scaffold(
-        topBar = {
-            CumtTopBar(
-                title = "成绩与绩点",
-                subtitle = if (scores.isEmpty()) "支持 GPA 倍率与等级分定制" else "共 ${scores.size} 门课程 · 已选 ${summary.includedCount} 门",
-                onBack = onBack,
-                actions = {
-                    IconButton(onClick = { showHelpDialog = true }) {
-                        Icon(vectorResource(Res.drawable.info_24px), contentDescription = "说明")
-                    }
-                    IconButton(onClick = { onNavigate(Destination.CumtScoreMappings) }) {
-                        Icon(vectorResource(Res.drawable.tune_24px), contentDescription = "等级分设置")
-                    }
-                    IconButton(
-                        onClick = { onNavigate(Destination.CumtJwxtExtract(CumtExtractMode.SCORE)) }
-                    ) {
-                        Icon(vectorResource(Res.drawable.download_24px), contentDescription = "导入成绩")
-                    }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            // 顶部 GPA 仪表盘卡片
-            CumtHeroGradientCard(
-                gradientColors = listOf(Color(0xFF2843A8), Color(0xFF0E7C86)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp)
-            ) {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.Top
-                    ) {
-                        Column {
-                            Text(
-                                text = "加权平均绩点 (GPA)",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Color.White.copy(alpha = 0.82f)
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = formatTwoDecimals(summary.weightedGpa),
-                                style = MaterialTheme.typography.displaySmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White
-                            )
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                text = "加权平均分",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Color.White.copy(alpha = 0.82f)
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = formatTwoDecimals(summary.weightedScore),
-                                style = MaterialTheme.typography.headlineMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.White
-                            )
-                        }
-                    }
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
 
-                    Spacer(Modifier.height(14.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Surface(
-                                color = Color.White.copy(alpha = 0.16f),
-                                shape = RoundedCornerShape(50)
-                            ) {
-                                Text(
-                                    text = "${summary.includedCount} 门 · ${formatTwoDecimals(summary.totalCredits)} 学分",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                )
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isJinghu) {
+            JinghuDotAuroraBackdrop(auroraIntensity = 0.72f)
+        }
+
+        Scaffold(
+            containerColor = if (isJinghu) Color.Transparent else MaterialTheme.colorScheme.background,
+            topBar = {
+                CumtTopBar(
+                    title = "成绩与绩点",
+                    subtitle = if (scores.isEmpty()) "支持 GPA 倍率与等级分定制" else "共 ${scores.size} 门课程 · 已选 ${summary.includedCount} 门",
+                    onBack = onBack,
+                    actions = {
+                        IconButton(onClick = { showHelpDialog = true }) {
+                            Icon(vectorResource(Res.drawable.info_24px), contentDescription = "说明")
+                        }
+                        IconButton(onClick = { onNavigate(Destination.CumtScoreMappings) }) {
+                            Icon(vectorResource(Res.drawable.tune_24px), contentDescription = "等级分设置")
+                        }
+                        IconButton(
+                            onClick = { onNavigate(Destination.CumtJwxtExtract(CumtExtractMode.SCORE)) }
+                        ) {
+                            Icon(vectorResource(Res.drawable.download_24px), contentDescription = "导入成绩")
+                        }
+                    }
+                )
+            }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+            ) {
+                // 顶部 GPA 仪表盘卡片（镜湖青瓷 3D 聚光卡 + React Bits CountUp 滚数）
+                val heroGradient = if (isJinghu) {
+                    listOf(Color(0xFF064850), Color(0xFF0A6C74), Color(0xFF156E5D))
+                } else {
+                    listOf(Color(0xFF2843A8), Color(0xFF0E7C86))
+                }
+                val heroContent: @Composable () -> Unit = {
+                    Column(modifier = Modifier.padding(18.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            Column {
+                                if (isJinghu) {
+                                    ShinyText(
+                                        text = "加权平均绩点 (GPA)",
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                        baseColor = Color.White.copy(alpha = 0.86f),
+                                        shineColor = Color(0xFFFFD88A)
+                                    )
+                                } else {
+                                    Text(
+                                        text = "加权平均绩点 (GPA)",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = Color.White.copy(alpha = 0.82f)
+                                    )
+                                }
+                                Spacer(Modifier.height(4.dp))
+                                if (isJinghu) {
+                                    AnimatedCountUpText(
+                                        targetValue = summary.weightedGpa,
+                                        decimals = 2,
+                                        style = MaterialTheme.typography.displaySmall,
+                                        color = Color.White
+                                    )
+                                } else {
+                                    Text(
+                                        text = formatTwoDecimals(summary.weightedGpa),
+                                        style = MaterialTheme.typography.displaySmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White
+                                    )
+                                }
                             }
-                            Surface(
-                                color = Color.White.copy(alpha = 0.16f),
-                                shape = RoundedCornerShape(50),
-                                onClick = { showRateDialog = true }
-                            ) {
+                            Column(horizontalAlignment = Alignment.End) {
                                 Text(
-                                    text = "${formatTwoDecimals(rate)}x 倍率",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = FontWeight.Medium,
-                                    color = Color.White,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                    text = "加权平均分",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Color.White.copy(alpha = 0.82f)
                                 )
+                                Spacer(Modifier.height(4.dp))
+                                if (isJinghu) {
+                                    AnimatedCountUpText(
+                                        targetValue = summary.weightedScore,
+                                        decimals = 2,
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        color = Color(0xFFFFE1A3),
+                                        fontWeight = FontWeight.Bold
+                                    )
+                                } else {
+                                    Text(
+                                        text = formatTwoDecimals(summary.weightedScore),
+                                        style = MaterialTheme.typography.headlineMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = Color.White
+                                    )
+                                }
                             }
                         }
-                        Surface(
-                            color = Color.White.copy(alpha = 0.22f),
-                            shape = RoundedCornerShape(50),
-                            onClick = {
-                                onNavigate(Destination.WebView(CumtConstants.JWXT_SCORE_DETAIL_URL, null))
-                            }
+
+                        Spacer(Modifier.height(14.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Text(
-                                text = "分项明细 ›",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = Color.White,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
-                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Surface(
+                                    color = Color.White.copy(alpha = 0.16f),
+                                    shape = RoundedCornerShape(50)
+                                ) {
+                                    Text(
+                                        text = "${summary.includedCount} 门 · ${formatTwoDecimals(summary.totalCredits)} 学分",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = FontWeight.Medium,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                    )
+                                }
+                                ClickSparkBox(enabled = isJinghu, sparkRadius = 18.dp, sparkSize = 6.dp) {
+                                    Surface(
+                                        color = Color.White.copy(alpha = 0.16f),
+                                        shape = RoundedCornerShape(50),
+                                        onClick = { showRateDialog = true }
+                                    ) {
+                                        Text(
+                                            text = "${formatTwoDecimals(rate)}x 倍率",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            fontWeight = FontWeight.Medium,
+                                            color = Color.White,
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
+                                        )
+                                    }
+                                }
+                            }
+                            ClickSparkBox(enabled = isJinghu, sparkRadius = 18.dp, sparkSize = 6.dp) {
+                                Surface(
+                                    color = Color.White.copy(alpha = 0.22f),
+                                    shape = RoundedCornerShape(50),
+                                    onClick = {
+                                        onNavigate(Destination.WebView(CumtConstants.JWXT_SCORE_DETAIL_URL, null))
+                                    }
+                                ) {
+                                    Text(
+                                        text = "分项明细 ›",
+                                        style = MaterialTheme.typography.labelMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = Color.White,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
                         }
                     }
                 }
-            }
+
+                if (isJinghu) {
+                    SpotlightTiltCard(
+                        cornerRadius = 24.dp,
+                        containerColor = Color.Transparent,
+                        borderColor = palette.cyan.copy(alpha = 0.35f),
+                        spotlightColor = palette.amberBright,
+                        tiltAmplitude = 4.8f,
+                        enableClickSpark = false,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .background(Brush.linearGradient(heroGradient))
+                        ) {
+                            heroContent()
+                        }
+                    }
+                } else {
+                    CumtHeroGradientCard(
+                        gradientColors = heroGradient,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                    ) {
+                        heroContent()
+                    }
+                }
 
             // 倍率切换分段栏
             CumtSegmentedBar(
@@ -447,6 +529,7 @@ fun CumtScoreScreen(
                     }
                 }
             }
+        }
         }
     }
 

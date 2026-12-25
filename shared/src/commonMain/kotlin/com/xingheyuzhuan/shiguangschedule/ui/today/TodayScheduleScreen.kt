@@ -3,7 +3,6 @@ package com.xingheyuzhuan.shiguangschedule.ui.today
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,6 +24,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -47,7 +47,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -66,13 +65,18 @@ import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WallpaperCardTe
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WallpaperHeaderTextShadow
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.WallpaperVisualConfig
 import com.xingheyuzhuan.shiguangschedule.ui.schedule.components.scheduleGlassCardSurface
-import com.xingheyuzhuan.shiguangschedule.ui.theme.AtelierMetadataFooter
-import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierBackdrop
-import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
-import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalPrismButton
-import com.xingheyuzhuan.shiguangschedule.ui.theme.FacetedCrystalEmblem
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AnimatedCountUpText
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AnimatedEntrance
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuDotAuroraBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuEmblemMark
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
+import com.xingheyuzhuan.shiguangschedule.ui.theme.MovingBorderButton
+import com.xingheyuzhuan.shiguangschedule.ui.theme.MovingBorderSurface
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ShinyText
+import com.xingheyuzhuan.shiguangschedule.ui.theme.SpotlightTiltCard
+import com.xingheyuzhuan.shiguangschedule.ui.theme.TracingBeamNodeRail
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
@@ -120,8 +124,8 @@ fun TodayScheduleScreen(
     val wallpaperVisuals by viewModel.wallpaperVisuals.collectAsState()
     val upcomingExamHint by viewModel.upcomingExamHint.collectAsState()
     val isDark = LocalIsDarkTheme.current
-    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
-    val palette = CrystalAtelierPalette.current()
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
 
     LaunchedEffect(isDark) {
         viewModel.updateDarkTheme(isDark)
@@ -137,7 +141,7 @@ fun TodayScheduleScreen(
     val headerTitleColor = customPageColor ?: if (hasWallpaper) Color.White else MaterialTheme.colorScheme.onSurface
     val headerShadow = if (hasWallpaper && customPageColor == null) WallpaperHeaderTextShadow else null
 
-    val fallbackBgModifier = if (!hasWallpaper && !isElegant) {
+    val fallbackBgModifier = if (!hasWallpaper && !isJinghu) {
         if (isDark) {
             Modifier.background(MaterialTheme.colorScheme.background)
         } else {
@@ -150,8 +154,8 @@ fun TodayScheduleScreen(
     }
 
     Box(modifier = Modifier.fillMaxSize().then(fallbackBgModifier)) {
-        if (isElegant && !hasWallpaper) {
-            CrystalAtelierBackdrop()
+        if (isJinghu && !hasWallpaper) {
+            JinghuDotAuroraBackdrop(auroraIntensity = 0.9f)
         }
         if (!hasSharedWallpaper && wallpaperVisuals.hasWallpaper) {
             ScheduleWallpaperBackdrop(visuals = wallpaperVisuals)
@@ -163,38 +167,22 @@ fun TodayScheduleScreen(
             topBar = {
                 CenterAlignedTopAppBar(
                     title = {
-                        if (isElegant) {
+                        if (isJinghu) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Box(
                                     modifier = Modifier
-                                        .size(5.5.dp)
-                                        .graphicsLayer { rotationZ = 45f }
-                                        .background(if (hasWallpaper) Color.White else palette.ruby)
-                                )
-                                Text(
-                                    text = "TODAY",
-                                    fontFamily = FontFamily.Serif,
-                                    fontSize = 15.sp,
-                                    letterSpacing = 3.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = headerTitleColor,
-                                    style = TextStyle(shadow = headerShadow)
-                                )
-                                Text(
-                                    text = "//",
-                                    fontSize = 12.sp,
-                                    color = if (hasWallpaper) Color.White.copy(alpha = 0.7f) else palette.ruby.copy(alpha = 0.75f)
+                                        .size(7.dp)
+                                        .clip(CircleShape)
+                                        .background(if (hasWallpaper) Color.White else palette.cyanBright)
                                 )
                                 Text(
                                     text = stringResource(Res.string.title_today_schedule),
-                                    fontSize = 13.5.sp,
-                                    letterSpacing = 1.sp,
-                                    fontWeight = FontWeight.Medium,
-                                    color = headerTitleColor.copy(alpha = 0.85f),
-                                    style = TextStyle(shadow = headerShadow)
+                                    style = MaterialTheme.typography.titleLarge.copy(shadow = headerShadow),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = headerTitleColor
                                 )
                             }
                         } else {
@@ -220,7 +208,7 @@ fun TodayScheduleScreen(
                 contentAlignment = Alignment.TopCenter
             ) {
                 when (val state = uiState) {
-                    is TodayUiState.Loading -> { /* 可放置圆圈加载 */ }
+                    is TodayUiState.Loading -> Unit
                     is TodayUiState.Success -> {
                         TodayContent(
                             state = state,
@@ -250,29 +238,22 @@ fun TodayContent(
     onExamHintClick: () -> Unit = {},
     onOpenWeeklySchedule: () -> Unit = {}
 ) {
-    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
-    val palette = CrystalAtelierPalette.current()
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
     val currentTime = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time }
 
     val targetScrollIndex = remember(state.courses, currentTime) {
         val firstActiveIndex = state.courses.indexOfFirst { model ->
             try {
                 LocalTime.parse(model.endTime ?: DEFAULT_TIME_ZERO) >= currentTime
-            } catch (e: Exception) {
+            } catch (_: Exception) {
                 true
             }
         }
-
-        if (firstActiveIndex == -1) {
-            (state.courses.size - 1).coerceAtLeast(0)
-        } else {
-            firstActiveIndex
-        }
+        if (firstActiveIndex == -1) (state.courses.size - 1).coerceAtLeast(0) else firstActiveIndex
     }
 
-    val scrollState = rememberLazyListState(
-        initialFirstVisibleItemIndex = targetScrollIndex
-    )
+    val scrollState = rememberLazyListState(initialFirstVisibleItemIndex = targetScrollIndex)
 
     Column(
         modifier = modifier
@@ -280,44 +261,33 @@ fun TodayContent(
             .padding(horizontal = 16.dp)
     ) {
         val weekDays = stringArrayResource(Res.array.week_days_full_names)
-
         val year = state.today.year.toString()
         val month = state.today.month.number.toString()
         val day = state.today.day.toString()
-
         val formattedDate = stringResource(Res.string.date_format_year_month_day, year, month, day)
-
-        val dateStr = remember(state.today, weekDays, formattedDate) {
-            val weekDayName = weekDays.getOrNull(state.today.dayOfWeek.isoDayNumber - 1).orEmpty()
-            "$formattedDate $weekDayName"
-        }
+        val weekDayName = weekDays.getOrNull(state.today.dayOfWeek.isoDayNumber - 1).orEmpty()
+        val dateStr = remember(formattedDate, weekDayName) { "$formattedDate $weekDayName" }
 
         val subTitle = when (state.status) {
             TodayStatus.NoSemesterConfig -> stringResource(Res.string.title_semester_not_set)
-
             TodayStatus.Vacation -> {
                 val days = if (state.startDate != null) {
                     state.today.daysUntil(state.startDate).toString()
                 } else DEFAULT_DAYS_ZERO
                 stringResource(Res.string.title_vacation_until_start, days)
             }
-
             TodayStatus.SemesterEnded -> {
                 val overdueDays = if (state.startDate != null) {
                     val targetDayOfWeek = DayOfWeek(state.firstDayOfWeek)
                     val daysShift = (state.startDate.dayOfWeek.ordinal - targetDayOfWeek.ordinal + 7) % 7
                     val firstWeekStart = LocalDate.fromEpochDays(state.startDate.toEpochDays() - daysShift)
-
                     val semesterEndDate = LocalDate.fromEpochDays(
                         firstWeekStart.toEpochDays() + (state.totalWeeks * 7) - 1
                     )
                     semesterEndDate.daysUntil(state.today).coerceAtLeast(DEFAULT_OVERDUE_DAYS)
-                } else {
-                    DEFAULT_OVERDUE_DAYS
-                }
+                } else DEFAULT_OVERDUE_DAYS
                 stringResource(Res.string.status_semester_ended, overdueDays)
             }
-
             TodayStatus.Normal -> stringResource(Res.string.title_current_week, state.weekIndex.toString())
         }
 
@@ -327,65 +297,109 @@ fun TodayContent(
         val pageSecondaryText = if (hasWallpaper && customPageColor == null) {
             Color.White.copy(alpha = 0.84f)
         } else {
-            customPageColor?.copy(alpha = 0.75f) ?: MaterialTheme.colorScheme.outline
+            customPageColor?.copy(alpha = 0.75f) ?: MaterialTheme.colorScheme.onSurfaceVariant
         }
         val headerShadow = if (hasWallpaper && customPageColor == null) WallpaperHeaderTextShadow else null
 
-        if (isElegant) {
-            val weekDayName = weekDays.getOrNull(state.today.dayOfWeek.isoDayNumber - 1).orEmpty()
-            val formattedNumDate = "${year}.${month.padStart(2, '0')}.${day.padStart(2, '0')}"
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 6.dp, bottom = 10.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column {
-                        Text(
-                            text = formattedNumDate,
-                            fontFamily = FontFamily.Serif,
-                            fontSize = 26.sp,
-                            letterSpacing = 2.2.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = pagePrimaryText,
-                            style = TextStyle(shadow = headerShadow)
-                        )
-                        Text(
-                            text = "$weekDayName · $subTitle",
-                            fontSize = 12.sp,
-                            letterSpacing = 0.8.sp,
-                            color = pageSecondaryText,
-                            style = TextStyle(shadow = headerShadow)
-                        )
-                    }
-                    Surface(
-                        shape = RoundedCornerShape(6.dp),
-                        color = if (hasWallpaper) Color.Black.copy(alpha = 0.28f) else palette.rubySoft,
-                        border = BorderStroke(
-                            0.75.dp,
-                            if (hasWallpaper) Color.White.copy(alpha = 0.35f) else palette.ruby.copy(alpha = 0.35f)
-                        )
-                    ) {
-                        Text(
-                            text = "${state.courses.size} 节课程",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.SemiBold,
-                            letterSpacing = 0.8.sp,
-                            color = if (hasWallpaper) Color.White else palette.ruby,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
-                    }
+        if (isJinghu) {
+            val remainingCount = remember(state.courses, currentTime) {
+                state.courses.count { model ->
+                    runCatching { LocalTime.parse(model.endTime ?: DEFAULT_TIME_ZERO) >= currentTime }.getOrDefault(true)
                 }
-                if (!hasWallpaper) {
-                    AtelierMetadataFooter(
-                        prefix = "SCHEDULE",
-                        detail = "CUMT SHIGUANG · 今日课程档案"
-                    )
+            }
+            AnimatedEntrance {
+                SpotlightTiltCard(
+                    cornerRadius = 20.dp,
+                    containerColor = if (hasWallpaper) {
+                        Color(0xFF0E181C).copy(alpha = 0.56f)
+                    } else {
+                        palette.surface.copy(alpha = 0.94f)
+                    },
+                    borderColor = if (hasWallpaper) Color.White.copy(alpha = 0.28f) else palette.hairline,
+                    spotlightColor = palette.cyanBright,
+                    tiltAmplitude = 3.5f,
+                    enableClickSpark = false,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 10.dp)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(
+                            modifier = Modifier.weight(1f),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Text(
+                                    text = "${month}月${day}日",
+                                    style = MaterialTheme.typography.headlineSmall.copy(shadow = headerShadow),
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = if (hasWallpaper) Color.White else palette.ink
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(50),
+                                    color = if (hasWallpaper) Color.White.copy(alpha = 0.18f) else palette.cyanSoft
+                                ) {
+                                    ShinyText(
+                                        text = subTitle,
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                        baseColor = if (hasWallpaper) Color.White else palette.cyan,
+                                        shineColor = if (hasWallpaper) palette.amberBright else palette.amber,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                            Text(
+                                text = "${year}年 · $weekDayName · ${
+                                    when {
+                                        state.courses.isEmpty() -> "今日无课程安排"
+                                        remainingCount == 0 -> "今日课程已全部结束"
+                                        else -> "剩余 $remainingCount 节待上"
+                                    }
+                                }",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (hasWallpaper) Color.White.copy(alpha = 0.84f) else palette.inkSecondary,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Spacer(Modifier.width(10.dp))
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = if (hasWallpaper) Color.White.copy(alpha = 0.16f) else palette.amberSoft,
+                            border = BorderStroke(
+                                0.8.dp,
+                                if (hasWallpaper) Color.White.copy(alpha = 0.3f) else palette.amber.copy(alpha = 0.35f)
+                            )
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally
+                            ) {
+                                AnimatedCountUpText(
+                                    targetValue = state.courses.size.toDouble(),
+                                    decimals = 0,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    color = if (hasWallpaper) Color.White else palette.amber,
+                                    fontWeight = FontWeight.ExtraBold
+                                )
+                                Text(
+                                    text = "节课程",
+                                    fontSize = 10.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = if (hasWallpaper) Color.White.copy(alpha = 0.86f) else palette.amber
+                                )
+                            }
+                        }
+                    }
                 }
             }
         } else {
@@ -410,26 +424,12 @@ fun TodayContent(
             }.getOrNull()
             val daysLeft = examDate?.let { state.today.daysUntil(it) }
             if (daysLeft != null && daysLeft in 0..7) {
-                CumtSurfaceCard(
-                    onClick = onExamHintClick,
-                    cornerRadius = 16.dp,
-                    containerColor = if (hasWallpaper) {
-                        Color(0xFF8C2D25).copy(alpha = 0.68f)
-                    } else {
-                        CumtAccent.CORAL.containerColor().copy(alpha = 0.72f)
-                    },
-                    borderColor = if (hasWallpaper) {
-                        Color.White.copy(alpha = 0.35f)
-                    } else {
-                        CumtAccent.CORAL.contentColor().copy(alpha = 0.25f)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 8.dp)
-                ) {
-                    val examFg = if (hasWallpaper) Color.White else CumtAccent.CORAL.contentColor()
+                val examFg = if (hasWallpaper) Color.White else CumtAccent.CORAL.contentColor()
+                val examBannerContent: @Composable () -> Unit = {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 11.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         CumtStatusPill(
@@ -469,10 +469,50 @@ fun TodayContent(
                         )
                     }
                 }
+
+                if (isJinghu) {
+                    MovingBorderSurface(
+                        onClick = onExamHintClick,
+                        cornerRadius = 16.dp,
+                        borderWidth = 1.4.dp,
+                        cometColor = palette.vermilion,
+                        secondaryCometColor = palette.amberBright,
+                        containerColor = if (hasWallpaper) {
+                            Color(0xFF7D251B).copy(alpha = 0.72f)
+                        } else {
+                            palette.vermilionSoft.copy(alpha = 0.88f)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 10.dp)
+                    ) {
+                        examBannerContent()
+                    }
+                } else {
+                    CumtSurfaceCard(
+                        onClick = onExamHintClick,
+                        cornerRadius = 16.dp,
+                        containerColor = if (hasWallpaper) {
+                            Color(0xFF8C2D25).copy(alpha = 0.68f)
+                        } else {
+                            CumtAccent.CORAL.containerColor().copy(alpha = 0.72f)
+                        },
+                        borderColor = if (hasWallpaper) {
+                            Color.White.copy(alpha = 0.35f)
+                        } else {
+                            CumtAccent.CORAL.contentColor().copy(alpha = 0.25f)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(bottom = 8.dp)
+                    ) {
+                        examBannerContent()
+                    }
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(6.dp))
 
         if (state.courses.isEmpty()) {
             EmptyStateView(
@@ -485,20 +525,22 @@ fun TodayContent(
                 state = scrollState,
                 modifier = Modifier.fillMaxWidth(),
                 contentPadding = PaddingValues(
-                    bottom = 88.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp
+                    top = 4.dp,
+                    bottom = 88.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 18.dp
                 ),
-                verticalArrangement = Arrangement.spacedBy(18.dp)
+                verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                itemsIndexed(state.courses) { _, model ->
+                itemsIndexed(state.courses) { index, model ->
                     CourseTimelineItem(
                         model = model,
                         gridStyle = gridStyle,
                         wallpaperVisuals = wallpaperVisuals,
-                        isDark = isDark
+                        isDark = isDark,
+                        isLast = index == state.courses.lastIndex
                     )
                 }
                 item {
-                    Spacer(modifier = Modifier.height(32.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
                 }
             }
         }
@@ -510,13 +552,19 @@ fun CourseTimelineItem(
     model: CourseDisplayModel,
     gridStyle: ScheduleGridStyle,
     wallpaperVisuals: WallpaperVisualConfig = WallpaperVisualConfig(),
-    isDark: Boolean
+    isDark: Boolean,
+    isLast: Boolean = false
 ) {
     val currentTime = remember { Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).time }
     val isFinished = remember(model.endTime, currentTime) {
-        try {
-            LocalTime.parse(model.endTime ?: DEFAULT_TIME_ZERO) < currentTime
-        } catch (e: Exception) { false }
+        runCatching { LocalTime.parse(model.endTime ?: DEFAULT_TIME_ZERO) < currentTime }.getOrDefault(false)
+    }
+    val isLive = remember(model.startTime, model.endTime, currentTime) {
+        runCatching {
+            val start = LocalTime.parse(model.startTime ?: return@runCatching false)
+            val end = LocalTime.parse(model.endTime ?: return@runCatching false)
+            currentTime in start..end
+        }.getOrDefault(false)
     }
 
     val hasWallpaper = wallpaperVisuals.hasWallpaper
@@ -545,84 +593,81 @@ fun CourseTimelineItem(
     val timeSecondaryColor = if (hasWallpaper && customPageColor == null) {
         Color.White.copy(alpha = 0.84f)
     } else {
-        customPageColor?.copy(alpha = 0.70f) ?: MaterialTheme.colorScheme.outline
+        customPageColor?.copy(alpha = 0.70f) ?: MaterialTheme.colorScheme.onSurfaceVariant
     }
     val timeShadow = if (hasWallpaper && customPageColor == null) WallpaperHeaderTextShadow else null
 
-    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
-    val palette = CrystalAtelierPalette.current()
-    val useAtelierCard = isElegant && !hasWallpaper
-    val atelierTone = remember(model.course.colorInt, isDark) {
-        CrystalAtelierPalette.courseTone(model.course.colorInt, isDark)
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
+    val useJinghuCard = isJinghu && !hasWallpaper
+    val jinghuTone = remember(model.course.colorInt, isDark) {
+        JinghuPalette.courseTone(model.course.colorInt, isDark)
     }
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .height(IntrinsicSize.Min)
             .graphicsLayer(
                 alpha = when {
                     !isFinished -> 1f
                     hasWallpaper -> 0.86f
-                    else -> 0.56f
+                    else -> 0.58f
                 }
             )
     ) {
+        // 左侧时间标尺
         Column(
-            modifier = Modifier.width(64.dp).padding(top = 4.dp),
+            modifier = Modifier
+                .width(56.dp)
+                .padding(top = 6.dp),
             horizontalAlignment = Alignment.End
         ) {
             Text(
                 text = model.startTime ?: EMPTY_TIME_PLACEHOLDER,
                 style = MaterialTheme.typography.titleMedium.copy(
-                    fontFamily = if (isElegant) FontFamily.Serif else FontFamily.Default,
-                    fontSize = 17.sp,
-                    letterSpacing = if (isElegant) 0.6.sp else 0.sp,
+                    fontSize = 16.sp,
+                    fontFeatureSettings = "tnum",
                     textDecoration = if (isFinished) TextDecoration.LineThrough else null,
                     shadow = timeShadow
                 ),
-                fontWeight = if (isElegant) FontWeight.SemiBold else FontWeight.Bold,
-                color = timePrimaryColor
+                fontWeight = FontWeight.Bold,
+                color = if (isLive && !hasWallpaper) palette.cyan else timePrimaryColor
             )
             Text(
                 text = model.endTime ?: EMPTY_TIME_PLACEHOLDER,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontFamily = if (isElegant) FontFamily.Serif else FontFamily.Default,
+                    fontFeatureSettings = "tnum",
                     shadow = timeShadow
                 ),
                 color = timeSecondaryColor
             )
         }
 
-        if (isElegant) {
-            Column(
-                modifier = Modifier.width(24.dp).padding(top = 9.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(7.dp)
-                        .graphicsLayer { rotationZ = 45f }
-                        .background(if (isFinished) Color.Transparent else atelierTone.accent)
-                        .border(1.dp, if (isFinished) palette.hairlineStrong else atelierTone.accent)
-                )
-                Spacer(Modifier.height(6.dp))
-                Box(
-                    modifier = Modifier
-                        .width(0.8.dp)
-                        .height(48.dp)
-                        .background(palette.hairline)
-                )
-            }
+        // Aceternity TracingBeam 垂直光束时间轴
+        if (isJinghu) {
+            TracingBeamNodeRail(
+                isFinished = isFinished,
+                isLive = isLive,
+                isLast = isLast,
+                accentColor = if (hasWallpaper) Color.White else jinghuTone.accent,
+                modifier = Modifier
+                    .fillMaxHeight()
+                    .padding(horizontal = 2.dp)
+            )
         } else {
             Spacer(modifier = Modifier.width(12.dp))
         }
 
         Column(modifier = Modifier.weight(1f)) {
-            if (useAtelierCard) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = atelierTone.container,
-                    border = BorderStroke(0.85.dp, atelierTone.border),
+            if (useJinghuCard) {
+                SpotlightTiltCard(
+                    cornerRadius = 16.dp,
+                    containerColor = jinghuTone.container,
+                    borderColor = if (isLive) palette.cyan.copy(alpha = 0.65f) else jinghuTone.border,
+                    spotlightColor = if (isLive) palette.cyanBright else jinghuTone.accent,
+                    tiltAmplitude = 3.8f,
+                    enableClickSpark = false,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -632,15 +677,21 @@ fun CourseTimelineItem(
                     ) {
                         Box(
                             modifier = Modifier
-                                .width(3.5.dp)
+                                .width(4.dp)
                                 .fillMaxHeight()
-                                .background(atelierTone.accent)
+                                .background(
+                                    if (isLive) {
+                                        Brush.verticalGradient(listOf(palette.cyanBright, palette.amberBright))
+                                    } else {
+                                        Brush.verticalGradient(listOf(jinghuTone.accent, jinghuTone.accent.copy(alpha = 0.7f)))
+                                    }
+                                )
                         )
                         Column(
                             modifier = Modifier
                                 .weight(1f)
                                 .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
@@ -652,28 +703,38 @@ fun CourseTimelineItem(
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         textDecoration = if (isFinished) TextDecoration.LineThrough else null
                                     ),
-                                    fontWeight = FontWeight.SemiBold,
-                                    letterSpacing = 0.4.sp,
-                                    color = atelierTone.titleInk,
+                                    fontWeight = FontWeight.Bold,
+                                    color = jinghuTone.titleInk,
                                     modifier = Modifier.weight(1f)
                                 )
-                                if (isFinished) {
-                                    Text(
-                                        text = "FINISHED",
-                                        fontFamily = FontFamily.Serif,
-                                        fontSize = 9.sp,
-                                        letterSpacing = 1.2.sp,
-                                        color = palette.inkSubtle
-                                    )
+                                when {
+                                    isLive -> {
+                                        CumtStatusPill(
+                                            text = "上课中",
+                                            containerColor = palette.cyanSoft,
+                                            contentColor = palette.cyan,
+                                            dotColor = palette.cyanBright
+                                        )
+                                    }
+                                    isFinished -> {
+                                        CumtStatusPill(
+                                            text = "已结束",
+                                            containerColor = palette.surfaceMuted,
+                                            contentColor = palette.inkMuted
+                                        )
+                                    }
                                 }
                             }
+
                             if (model.course.position.isNotBlank()) {
                                 Text(
                                     text = stringResource(Res.string.course_position_prefix, model.course.position),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = atelierTone.subInk
+                                    fontWeight = FontWeight.Medium,
+                                    color = jinghuTone.subInk
                                 )
                             }
+
                             val subMeta = buildList {
                                 if (model.course.teacher.isNotBlank()) {
                                     add(stringResource(Res.string.course_teacher_prefix, model.course.teacher))
@@ -683,12 +744,12 @@ fun CourseTimelineItem(
                                     val creditValStr = if (credit % 1f == 0f) credit.toInt().toString() else credit.toString()
                                     add("${stringResource(Res.string.label_credit)} $creditValStr")
                                 }
-                            }.joinToString("  ·  ")
+                            }.joinToString(" · ")
                             if (subMeta.isNotBlank()) {
                                 Text(
                                     text = subMeta,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = palette.inkSubtle
+                                    color = palette.inkMuted
                                 )
                             }
                         }
@@ -727,7 +788,14 @@ fun CourseTimelineItem(
                                 color = cardTextColor,
                                 modifier = Modifier.weight(1f)
                             )
-                            if (isFinished) {
+                            if (isLive) {
+                                CumtStatusPill(
+                                    text = "上课中",
+                                    containerColor = Color.White.copy(alpha = 0.24f),
+                                    contentColor = Color.White,
+                                    dotColor = palette.amberBright
+                                )
+                            } else if (isFinished) {
                                 CumtStatusPill(
                                     text = "已结束",
                                     containerColor = Color.Black.copy(alpha = 0.22f),
@@ -755,11 +823,7 @@ fun CourseTimelineItem(
 
                         val credit = model.course.credit
                         if (credit != null && credit > 0f) {
-                            val creditValStr = if (credit % 1f == 0f) {
-                                credit.toInt().toString()
-                            } else {
-                                credit.toString()
-                            }
+                            val creditValStr = if (credit % 1f == 0f) credit.toInt().toString() else credit.toString()
                             val creditLabel = stringResource(Res.string.label_credit)
                             Text(
                                 text = "$creditLabel: $creditValStr",
@@ -770,6 +834,7 @@ fun CourseTimelineItem(
                     }
                 }
             }
+
             model.course.remark?.takeIf { it.isNotBlank() }?.let { remark ->
                 val remarkShape = RoundedCornerShape(12.dp)
                 Box(
@@ -781,15 +846,13 @@ fun CourseTimelineItem(
                             color = if (hasWallpaper) {
                                 Color.Black.copy(alpha = 0.28f)
                             } else {
-                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
                             }
                         )
                         .let { mod ->
                             if (hasWallpaper) {
                                 mod.border(0.8.dp, Color.White.copy(alpha = 0.24f), remarkShape)
-                            } else {
-                                mod
-                            }
+                            } else mod
                         }
                         .padding(horizontal = 10.dp, vertical = 8.dp)
                 ) {
@@ -797,7 +860,7 @@ fun CourseTimelineItem(
                         Text(
                             text = stringResource(Res.string.label_remark),
                             style = MaterialTheme.typography.labelSmall,
-                            color = if (hasWallpaper) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.outline,
+                            color = if (hasWallpaper) Color.White.copy(alpha = 0.85f) else MaterialTheme.colorScheme.onSurfaceVariant,
                             fontWeight = FontWeight.Bold
                         )
                         Spacer(modifier = Modifier.height(2.dp))
@@ -820,43 +883,53 @@ private fun EmptyStateView(
     textColor: Color = Color.Unspecified,
     onOpenWeeklySchedule: () -> Unit = {}
 ) {
-    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
-    val palette = CrystalAtelierPalette.current()
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
 
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         when {
-            isElegant && !hasWallpaper -> {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 32.dp)
-                        .padding(bottom = 72.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    FacetedCrystalEmblem(size = 138.dp, animated = true)
-                    Text(
-                        text = "TRANQUIL DAY",
-                        fontFamily = FontFamily.Serif,
-                        fontSize = 15.sp,
-                        letterSpacing = 3.2.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = palette.ink
-                    )
-                    Text(
-                        text = stringResource(Res.string.text_no_courses_today),
-                        fontSize = 13.sp,
-                        letterSpacing = 0.8.sp,
-                        color = palette.inkMuted,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    CrystalPrismButton(
-                        title = "WEEKLY VIEW",
-                        subtitle = "查看本周完整课表",
-                        onClick = onOpenWeeklySchedule,
-                        modifier = Modifier.widthIn(min = 220.dp, max = 280.dp)
-                    )
+            isJinghu && !hasWallpaper -> {
+                AnimatedEntrance {
+                    SpotlightTiltCard(
+                        cornerRadius = 24.dp,
+                        spotlightColor = palette.cyanBright,
+                        tiltAmplitude = 4.5f,
+                        enableClickSpark = false,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp)
+                            .padding(bottom = 84.dp)
+                            .widthIn(max = 380.dp)
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp, vertical = 28.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            JinghuEmblemMark(size = 76.dp, animated = true)
+                            ShinyText(
+                                text = "今日无课 · 惬意时光",
+                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+                                baseColor = palette.ink,
+                                shineColor = palette.cyanBright
+                            )
+                            Text(
+                                text = "${stringResource(Res.string.text_no_courses_today)}，适合去图书馆自习或慢享矿大时光。",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = palette.inkSecondary,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            MovingBorderButton(
+                                text = "查看本周完整课表",
+                                onClick = onOpenWeeklySchedule,
+                                height = 46.dp,
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
                 }
             }
             hasWallpaper -> {

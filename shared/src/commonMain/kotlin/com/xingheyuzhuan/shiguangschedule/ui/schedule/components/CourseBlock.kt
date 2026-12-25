@@ -42,7 +42,7 @@ import com.xingheyuzhuan.shiguangschedule.data.db.main.TimeSlot
 import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.data.model.schedule_style.BorderTypeProto
 import com.xingheyuzhuan.shiguangschedule.data.model.schedule_style.ScheduleModeProto
-import com.xingheyuzhuan.shiguangschedule.ui.theme.CrystalAtelierPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalIsDarkTheme
 
@@ -57,11 +57,11 @@ fun CourseBlock(
 ) {
     val course = courseWrapper.course
     val isDarkTheme = LocalIsDarkTheme.current
-    val isElegant = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
     val isExam = course.id.startsWith(CumtParsers.EXAM_COURSE_ID_PREFIX)
-    val useAtelierBlock = isElegant && !style.hasWallpaper
+    val useAtelierBlock = isJinghu && !style.hasWallpaper
     val atelierTone = if (useAtelierBlock) {
-        CrystalAtelierPalette.courseTone(course.colorInt, isDarkTheme, isExam)
+        JinghuPalette.courseTone(course.colorInt, isDarkTheme, isExam)
     } else null
 
     // 颜色适配
@@ -127,7 +127,7 @@ fun CourseBlock(
     val borderColor = if (isFloating) Color(0xFF2196F3) else MaterialTheme.colorScheme.outline
     val borderWidth = if (isFloating) 2.dp else 1.dp
     val borderAlpha = if (isFloating) 1.0f else currentAlpha
-    val effectiveCorner = if (useAtelierBlock) minOf(style.courseBlockCornerRadius, 8.dp) else style.courseBlockCornerRadius
+    val effectiveCorner = if (useAtelierBlock) minOf(style.courseBlockCornerRadius, 10.dp) else style.courseBlockCornerRadius
     val shape = RoundedCornerShape(effectiveCorner)
     val hasExplicitBorder = style.borderType != BorderTypeProto.BORDER_TYPE_NONE || isFloating || useAtelierBlock
 
@@ -187,7 +187,7 @@ fun CourseBlock(
                 if (useAtelierBlock) {
                     val accentBarColor = atelierTone!!.accent
                     mod.drawBehind {
-                        val barW = 2.6.dp.toPx()
+                        val barW = 3.dp.toPx()
                         drawRect(
                             color = accentBarColor,
                             topLeft = Offset(0f, 0f),

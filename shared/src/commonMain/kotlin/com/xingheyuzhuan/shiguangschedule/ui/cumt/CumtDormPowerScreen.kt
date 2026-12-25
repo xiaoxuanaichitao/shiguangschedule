@@ -1,6 +1,17 @@
 package com.xingheyuzhuan.shiguangschedule.ui.cumt
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.graphics.Color
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AnimatedCountUpText
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ClickSparkBox
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuDotAuroraBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.MovingBorderButton
+import com.xingheyuzhuan.shiguangschedule.ui.theme.SpotlightTiltCard
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -185,36 +196,50 @@ fun CumtDormPowerScreen(
         (powerInfo.remainingPower / powerInfo.maxPower).toFloat().coerceIn(0f, 1f)
     } else 0f
 
-    Scaffold(
-        topBar = {
-            CumtTopBar(
-                title = "宿舍电量",
-                subtitle = if (isBound) {
-                    "${powerInfo.campusName} · ${powerInfo.buildingName} ${powerInfo.roomId}"
-                } else {
-                    "南湖 / 文昌双校区实时购电查询"
-                },
-                onBack = onBack,
-                actions = {
-                    IconButton(onClick = viewModel::refreshSaved) {
-                        if (isQuerying) {
-                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                        } else {
-                            Icon(vectorResource(Res.drawable.refresh_24px), contentDescription = "刷新")
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
+    val animatedRatio by animateFloatAsState(
+        targetValue = ratio,
+        animationSpec = spring(dampingRatio = 0.78f, stiffness = 220f),
+        label = "powerRatio"
+    )
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isJinghu) {
+            JinghuDotAuroraBackdrop(auroraIntensity = 0.72f)
+        }
+
+        Scaffold(
+            containerColor = if (isJinghu) Color.Transparent else MaterialTheme.colorScheme.background,
+            topBar = {
+                CumtTopBar(
+                    title = "宿舍电量",
+                    subtitle = if (isBound) {
+                        "${powerInfo.campusName} · ${powerInfo.buildingName} ${powerInfo.roomId}"
+                    } else {
+                        "南湖 / 文昌双校区实时购电查询"
+                    },
+                    onBack = onBack,
+                    actions = {
+                        IconButton(onClick = viewModel::refreshSaved) {
+                            if (isQuerying) {
+                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(vectorResource(Res.drawable.refresh_24px), contentDescription = "刷新")
+                            }
                         }
                     }
-                }
-            )
-        }
-    ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-                .padding(horizontal = 16.dp)
-                .verticalScroll(rememberScrollState()),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
+                )
+            }
+        ) { paddingValues ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(paddingValues)
+                    .padding(horizontal = 16.dp)
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(14.dp)
+            ) {
             Spacer(Modifier.height(2.dp))
 
             if (!hasCasBinding) {
@@ -255,8 +280,8 @@ fun CumtDormPowerScreen(
                 }
             }
 
-            // 电量环形仪表盘卡片
-            CumtSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+            // 电量环形仪表盘卡片（3D 聚光倾角 + 弹簧扫弧 + CountUp 滚数）
+            val gaugeBody: @Composable () -> Unit = {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -276,7 +301,7 @@ fun CumtDormPowerScreen(
                     }
                     val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
 
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(182.dp)) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(188.dp)) {
                         Canvas(modifier = Modifier.fillMaxSize()) {
                             val strokeWidth = 15.dp.toPx()
                             drawArc(
@@ -289,14 +314,14 @@ fun CumtDormPowerScreen(
                             drawArc(
                                 color = arcColor.copy(alpha = 0.22f),
                                 startAngle = 135f,
-                                sweepAngle = 270f * ratio,
+                                sweepAngle = 270f * animatedRatio,
                                 useCenter = false,
-                                style = Stroke(width = strokeWidth + 6.dp.toPx(), cap = StrokeCap.Round)
+                                style = Stroke(width = strokeWidth + 7.dp.toPx(), cap = StrokeCap.Round)
                             )
                             drawArc(
                                 color = arcColor,
                                 startAngle = 135f,
-                                sweepAngle = 270f * ratio,
+                                sweepAngle = 270f * animatedRatio,
                                 useCenter = false,
                                 style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
                             )
@@ -309,14 +334,30 @@ fun CumtDormPowerScreen(
                                 modifier = Modifier.size(26.dp)
                             )
                             Spacer(Modifier.height(2.dp))
+                            if (!isBound) {
+                                Text(
+                                    text = "--",
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = arcColor
+                                )
+                            } else if (isJinghu) {
+                                AnimatedCountUpText(
+                                    targetValue = powerInfo.remainingPower,
+                                    decimals = 2,
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    color = arcColor
+                                )
+                            } else {
+                                Text(
+                                    text = formatPower(powerInfo.remainingPower),
+                                    style = MaterialTheme.typography.headlineLarge,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = arcColor
+                                )
+                            }
                             Text(
-                                text = if (!isBound) "--" else formatPower(powerInfo.remainingPower),
-                                style = MaterialTheme.typography.headlineLarge,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = arcColor
-                            )
-                            Text(
-                                text = "剩余度数 (kWh)",
+                                text = "剩余度数 (度)",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -348,14 +389,43 @@ fun CumtDormPowerScreen(
                     )
 
                     Spacer(Modifier.height(14.dp))
-                    FilledTonalButton(
-                        onClick = {
-                            onNavigate(Destination.WebView(CumtConstants.YKT_RECHARGE_URL, null))
-                        },
-                        shape = RoundedCornerShape(14.dp)
-                    ) {
-                        Text("前往一卡通购电大厅")
+                    if (isJinghu) {
+                        MovingBorderButton(
+                            text = "前往一卡通购电大厅",
+                            onClick = {
+                                onNavigate(Destination.WebView(CumtConstants.YKT_RECHARGE_URL, null))
+                            },
+                            height = 44.dp,
+                            modifier = Modifier.fillMaxWidth(0.76f)
+                        )
+                    } else {
+                        FilledTonalButton(
+                            onClick = {
+                                onNavigate(Destination.WebView(CumtConstants.YKT_RECHARGE_URL, null))
+                            },
+                            shape = RoundedCornerShape(14.dp)
+                        ) {
+                            Text("前往一卡通购电大厅")
+                        }
                     }
+                }
+            }
+
+            if (isJinghu) {
+                SpotlightTiltCard(
+                    cornerRadius = 22.dp,
+                    containerColor = palette.surface.copy(alpha = 0.94f),
+                    borderColor = palette.hairline,
+                    spotlightColor = if (isLowPower) palette.vermilion else palette.cyanBright,
+                    tiltAmplitude = 4.5f,
+                    enableClickSpark = false,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    gaugeBody()
+                }
+            } else {
+                CumtSurfaceCard(modifier = Modifier.fillMaxWidth()) {
+                    gaugeBody()
                 }
             }
 
@@ -460,33 +530,36 @@ fun CumtDormPowerScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Button(
-                        onClick = { viewModel.query(selectedCampus, selectedBuilding, roomId, studentIdInput) },
-                        enabled = !isQuerying && hasCasBinding && roomId.isNotBlank(),
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(48.dp)
-                    ) {
-                        if (isQuerying) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text("正在查询电量...")
-                        } else {
-                            Text(
-                                text = if (hasCasBinding) "查询并保存宿舍绑定" else "请先绑定统一身份认证",
-                                fontWeight = FontWeight.SemiBold
-                            )
+                    ClickSparkBox(enabled = isJinghu, sparkRadius = 22.dp, sparkSize = 7.dp) {
+                        Button(
+                            onClick = { viewModel.query(selectedCampus, selectedBuilding, roomId, studentIdInput) },
+                            enabled = !isQuerying && hasCasBinding && roomId.isNotBlank(),
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(48.dp)
+                        ) {
+                            if (isQuerying) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(18.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text("正在查询电量...")
+                            } else {
+                                Text(
+                                    text = if (hasCasBinding) "查询并保存宿舍绑定" else "请先绑定统一身份认证",
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
                         }
                     }
                 }
             }
 
             Spacer(Modifier.height(16.dp))
+        }
         }
     }
 }

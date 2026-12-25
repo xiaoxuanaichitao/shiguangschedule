@@ -40,7 +40,17 @@ import com.xingheyuzhuan.shiguangschedule.cumt.CumtCampusCardInfo
 import com.xingheyuzhuan.shiguangschedule.cumt.CumtConstants
 import com.xingheyuzhuan.shiguangschedule.cumt.CumtLocalRepository
 import com.xingheyuzhuan.shiguangschedule.cumt.CumtServiceRepository
+import androidx.compose.foundation.background
+import androidx.compose.ui.graphics.Brush
+import com.xingheyuzhuan.shiguangschedule.data.model.AppUiStyle
 import com.xingheyuzhuan.shiguangschedule.ui.components.ToastManager
+import com.xingheyuzhuan.shiguangschedule.ui.theme.AnimatedCountUpText
+import com.xingheyuzhuan.shiguangschedule.ui.theme.ClickSparkBox
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuDotAuroraBackdrop
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuEmblemMark
+import com.xingheyuzhuan.shiguangschedule.ui.theme.JinghuPalette
+import com.xingheyuzhuan.shiguangschedule.ui.theme.LocalAppUiStyle
+import com.xingheyuzhuan.shiguangschedule.ui.theme.SpotlightTiltCard
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -124,133 +134,189 @@ fun CumtCampusCardScreen(
     val cardInfo by viewModel.cardInfo.collectAsState()
     val isRefreshing by viewModel.isRefreshing.collectAsState()
 
-    Scaffold(
-        topBar = {
-            CumtTopBar(
-                title = "校园一卡通",
-                subtitle = if (profile.username.isBlank()) "未绑定统一认证账号" else "账户 ${cardInfo.account.ifBlank { profile.username }}",
-                onBack = onBack,
-                actions = {
-                    IconButton(onClick = { viewModel.refresh(silentIfUnbound = false) }) {
-                        if (isRefreshing) {
-                            CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                        } else {
-                            Icon(vectorResource(Res.drawable.refresh_24px), contentDescription = "刷新")
-                        }
-                    }
-                }
-            )
+    val isJinghu = LocalAppUiStyle.current == AppUiStyle.ELEGANT
+    val palette = JinghuPalette.current()
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        if (isJinghu) {
+            JinghuDotAuroraBackdrop(auroraIntensity = 0.72f)
         }
-    ) { paddingValues ->
-        if (profile.username.isBlank()) {
-            CumtEmptyState(
-                icon = Res.drawable.credit_card_24px,
-                accent = CumtAccent.OCEAN,
-                title = "绑定统一身份认证后可查询",
-                subtitle = "自动同步校园卡当前余额及近期食堂、超市消费流水明细",
-                primaryActionText = "去绑定账号",
-                onPrimaryAction = { onNavigate(Destination.CumtAuth) },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues)
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(paddingValues),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                item {
-                    CumtHeroGradientCard(
-                        gradientColors = listOf(Color(0xFF0A6CA8), Color(0xFF0B7872)),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(modifier = Modifier.padding(20.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Surface(
-                                    color = Color.White.copy(alpha = 0.18f),
-                                    shape = RoundedCornerShape(50)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            vectorResource(Res.drawable.credit_card_24px),
-                                            contentDescription = null,
-                                            tint = Color.White,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                        Spacer(Modifier.width(6.dp))
-                                        Text(
-                                            text = "中国矿业大学 · 虚拟校园卡",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Medium,
-                                            color = Color.White
-                                        )
-                                    }
-                                }
-                                Text(
-                                    text = "No.${cardInfo.account.ifBlank { profile.username }}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = Color.White.copy(alpha = 0.85f)
-                                )
-                            }
 
-                            Spacer(Modifier.height(18.dp))
-                            Text(
-                                text = "当前可用余额",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = Color.White.copy(alpha = 0.8f)
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                text = "¥ ${formatYuan(cardInfo.balance)}",
-                                style = MaterialTheme.typography.displaySmall,
-                                fontWeight = FontWeight.ExtraBold,
-                                color = Color.White
-                            )
-
-                            Spacer(Modifier.height(18.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Surface(
-                                    color = Color.White.copy(alpha = 0.22f),
-                                    shape = RoundedCornerShape(50),
-                                    onClick = { viewModel.refresh(silentIfUnbound = false) }
-                                ) {
-                                    Text(
-                                        text = if (isRefreshing) "刷新中..." else "立即刷新余额",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color.White,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                                    )
-                                }
-                                Surface(
-                                    color = Color.White.copy(alpha = 0.16f),
-                                    shape = RoundedCornerShape(50),
-                                    onClick = {
-                                        onNavigate(Destination.WebView(CumtConstants.YKT_RECHARGE_URL, null))
-                                    }
-                                ) {
-                                    Text(
-                                        text = "一卡通大厅充值 ›",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        fontWeight = FontWeight.SemiBold,
-                                        color = Color.White,
-                                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
-                                    )
-                                }
+        Scaffold(
+            containerColor = if (isJinghu) Color.Transparent else MaterialTheme.colorScheme.background,
+            topBar = {
+                CumtTopBar(
+                    title = "校园一卡通",
+                    subtitle = if (profile.username.isBlank()) "未绑定统一认证账号" else "账户 ${cardInfo.account.ifBlank { profile.username }}",
+                    onBack = onBack,
+                    actions = {
+                        IconButton(onClick = { viewModel.refresh(silentIfUnbound = false) }) {
+                            if (isRefreshing) {
+                                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(vectorResource(Res.drawable.refresh_24px), contentDescription = "刷新")
                             }
                         }
                     }
-                }
+                )
+            }
+        ) { paddingValues ->
+            if (profile.username.isBlank()) {
+                CumtEmptyState(
+                    icon = Res.drawable.credit_card_24px,
+                    accent = CumtAccent.OCEAN,
+                    title = "绑定统一身份认证后可查询",
+                    subtitle = "自动同步校园卡当前余额及近期食堂、超市消费流水明细",
+                    primaryActionText = "去绑定账号",
+                    onPrimaryAction = { onNavigate(Destination.CumtAuth) },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues)
+                )
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(paddingValues),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    item {
+                        val cardGradient = if (isJinghu) {
+                            listOf(Color(0xFF063B43), Color(0xFF0A6670), Color(0xFF156E5E))
+                        } else {
+                            listOf(Color(0xFF0A6CA8), Color(0xFF0B7872))
+                        }
+                        val cardFaceBody: @Composable () -> Unit = {
+                            Column(modifier = Modifier.padding(20.dp)) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Surface(
+                                        color = Color.White.copy(alpha = 0.16f),
+                                        shape = RoundedCornerShape(50)
+                                    ) {
+                                        Row(
+                                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                            verticalAlignment = Alignment.CenterVertically
+                                        ) {
+                                            if (isJinghu) {
+                                                JinghuEmblemMark(size = 16.dp, animated = false)
+                                            } else {
+                                                Icon(
+                                                    vectorResource(Res.drawable.credit_card_24px),
+                                                    contentDescription = null,
+                                                    tint = Color.White,
+                                                    modifier = Modifier.size(14.dp)
+                                                )
+                                            }
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(
+                                                text = "中国矿业大学 · 虚拟校园卡",
+                                                style = MaterialTheme.typography.labelSmall,
+                                                fontWeight = FontWeight.Medium,
+                                                color = Color.White
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = "卡号 ${cardInfo.account.ifBlank { profile.username }}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = Color.White.copy(alpha = 0.85f)
+                                    )
+                                }
+
+                                Spacer(Modifier.height(18.dp))
+                                Text(
+                                    text = "当前可用余额",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = Color.White.copy(alpha = 0.8f)
+                                )
+                                Spacer(Modifier.height(4.dp))
+                                if (isJinghu) {
+                                    AnimatedCountUpText(
+                                        targetValue = cardInfo.balance,
+                                        prefix = "¥ ",
+                                        decimals = 2,
+                                        style = MaterialTheme.typography.displaySmall,
+                                        color = Color.White
+                                    )
+                                } else {
+                                    Text(
+                                        text = "¥ ${formatYuan(cardInfo.balance)}",
+                                        style = MaterialTheme.typography.displaySmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        color = Color.White
+                                    )
+                                }
+
+                                Spacer(Modifier.height(18.dp))
+                                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                    ClickSparkBox(enabled = isJinghu, sparkRadius = 20.dp, sparkSize = 6.dp) {
+                                        Surface(
+                                            color = Color.White.copy(alpha = 0.22f),
+                                            shape = RoundedCornerShape(50),
+                                            onClick = { viewModel.refresh(silentIfUnbound = false) }
+                                        ) {
+                                            Text(
+                                                text = if (isRefreshing) "刷新中..." else "立即刷新余额",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = Color.White,
+                                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                            )
+                                        }
+                                    }
+                                    ClickSparkBox(enabled = isJinghu, sparkRadius = 20.dp, sparkSize = 6.dp) {
+                                        Surface(
+                                            color = Color(0xFFF0B44C).copy(alpha = if (isJinghu) 0.28f else 0.16f),
+                                            shape = RoundedCornerShape(50),
+                                            onClick = {
+                                                onNavigate(Destination.WebView(CumtConstants.YKT_RECHARGE_URL, null))
+                                            }
+                                        ) {
+                                            Text(
+                                                text = "一卡通大厅充值 ›",
+                                                style = MaterialTheme.typography.labelMedium,
+                                                fontWeight = FontWeight.SemiBold,
+                                                color = Color.White,
+                                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        if (isJinghu) {
+                            SpotlightTiltCard(
+                                cornerRadius = 24.dp,
+                                containerColor = Color.Transparent,
+                                borderColor = palette.amber.copy(alpha = 0.35f),
+                                spotlightColor = palette.amberBright,
+                                tiltAmplitude = 6.8f,
+                                enableClickSpark = false,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(Brush.linearGradient(cardGradient))
+                                ) {
+                                    cardFaceBody()
+                                }
+                            }
+                        } else {
+                            CumtHeroGradientCard(
+                                gradientColors = cardGradient,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                cardFaceBody()
+                            }
+                        }
+                    }
 
                 item {
                     CumtSectionHeader(
@@ -343,6 +409,7 @@ fun CumtCampusCardScreen(
                     }
                 }
             }
+        }
         }
     }
 }
